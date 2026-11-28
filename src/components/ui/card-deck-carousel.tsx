@@ -414,7 +414,7 @@ export default function CardDeckCarousel({
               onPointerCancel={isTop ? onUp : undefined}
               onClick={() => {
                 if (isTop && sl.href) {
-                  window.open(sl.href, '_blank')
+                  window.location.href = sl.href
                 }
               }}
             >
