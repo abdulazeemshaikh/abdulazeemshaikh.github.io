@@ -7,7 +7,7 @@ import { LiquidMetalButton } from './components/LiquidMetalButton';
 import { UnicornBackground } from './components/UnicornBackground';
 import { SplineBackground } from './components/SplineBackground';
 import { GlossCluster } from './components/ui/gloss-cluster';
-import CaseStackScroll from './components/ui/case-stack-scroll';
+import CardDeckCarousel from './components/ui/card-deck-carousel';
 import { CERTIFICATES } from './data/certificates';
 // ...
 
@@ -1469,25 +1469,22 @@ export default function App() {
                         </div>
                       </section>
 
-                      {/* Case Stack Scroll certificate carousel — below the media posts */}
+                      {/* Card Deck Carousel — below the media posts */}
                       <section className="w-full max-w-[976px] mt-12 order-5 sm:order-5 min-w-0">
                         <div className="flex items-center gap-2.5 w-full mb-4">
                           <h2 className="text-sm font-bold tracking-tight text-black">Certificates ({CERTIFICATES.length})</h2>
                         </div>
-                        <div className="w-full h-[520px] bg-white border border-black/5 rounded-lg overflow-hidden relative">
-                          <CaseStackScroll
-                            cards={CERTIFICATES.map(c => ({
+                        <div className="w-full bg-white border border-black/5 rounded-lg overflow-hidden relative py-6">
+                          <CardDeckCarousel
+                            slides={CERTIFICATES.map(c => ({
                               title: c.title,
-                              category: c.issuer,
+                              caption: c.issuer,
                               image: c.preview,
                               href: c.credentialUrl || c.file
                             }))}
-                            tagline={["Filed by type.", "United by quality."]}
-                            ctaLabel="View all certificates"
-                            ctaHref="#"
-                            countLabel="certificates"
-                            cursorLabel="View certificate"
-                            height="500px"
+                            aspect="1.414 / 1"
+                            scatter={7}
+                            autoplay={4500}
                           />
                         </div>
                       </section>
