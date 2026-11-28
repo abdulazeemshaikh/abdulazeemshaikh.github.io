@@ -1469,22 +1469,24 @@ export default function App() {
                         </div>
                       </section>
 
-                      {/* Certificates Carousel — below the media posts */}
+                      {/* Card Deck Carousel — below the media posts */}
                       <section className="w-full max-w-[976px] mt-12 order-5 sm:order-5 min-w-0">
                         <div className="flex items-center gap-2.5 w-full mb-4">
                           <h2 className="text-sm font-bold tracking-tight text-black">Certificates ({CERTIFICATES.length})</h2>
                         </div>
-                        <CardDeckCarousel
-                          slides={CERTIFICATES.map(c => ({
-                            title: c.title,
-                            caption: c.issuer,
-                            image: c.preview,
-                            href: c.credentialUrl || c.file
-                          }))}
-                          aspect="1.414 / 1"
-                          autoplay={4500}
-                          cardWidth="min(78vw, 240px)"
-                        />
+                        <div className="w-full bg-white border border-black/5 rounded-lg overflow-hidden relative py-6">
+                          <CardDeckCarousel
+                            slides={CERTIFICATES.map(c => ({
+                              title: c.title,
+                              caption: c.issuer,
+                              image: c.preview,
+                              href: c.credentialUrl || c.file
+                            }))}
+                            aspect="1.414 / 1"
+                            scatter={7}
+                            autoplay={4500}
+                          />
+                        </div>
                       </section>
 
                     </motion.div>
