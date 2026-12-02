@@ -214,27 +214,21 @@ function useSlideImages(slides: Slide[]): string[] {
 }
 
 const CD_CSS = [
-  ".cd-root{position:relative;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(20px,3vh,36px);overflow:hidden;background:transparent;color:var(--cd-ink);outline:none;padding:12px 16px;box-sizing:border-box}",
-  ".cd-deck{position:relative;width:var(--cd-w);aspect-ratio:var(--cd-aspect);max-height:calc(var(--cd-h) * .55);max-width:calc(var(--cd-h) * .55 * var(--cd-ar));touch-action:pan-y}",
+  ".cd-root{position:relative;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(16px,2.5vh,28px);overflow:visible;background:transparent;color:var(--cd-ink);outline:none;padding:12px 24px;box-sizing:border-box}",
+  ".cd-deck{position:relative;width:var(--cd-w);aspect-ratio:var(--cd-aspect);max-height:calc(var(--cd-h) * .62);max-width:calc(var(--cd-h) * .62 * var(--cd-ar));touch-action:pan-y}",
   ".cd-card{position:absolute;inset:0;border-radius:12px;overflow:hidden;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.12),0 20px 40px -20px rgba(0,0,0,.35);transition:transform .6s cubic-bezier(.2,.8,.2,1),opacity .4s ease,filter .4s ease;will-change:transform}",
   ".cd-card[data-top='1']{cursor:grab}",
   ".cd-card[data-drag='1']{cursor:grabbing;transition:none}",
   ".cd-card[data-fly='1']{transition:transform .45s cubic-bezier(.3,.5,.3,1),opacity .45s ease}",
   ".cd-card[data-snap='1']{transition:none}",
   ".cd-card img{position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:contain;background:#fff;display:block;pointer-events:none;user-select:none}",
-  ".cd-meta{display:flex;align-items:center;gap:clamp(16px,3vw,32px);width:min(var(--cd-w),100%);max-width:560px}",
-  ".cd-cap{flex:1;min-width:0;overflow:hidden;padding-bottom:.2em}",
-  ".cd-cap>*{display:block;animation:cd-in .6s cubic-bezier(.2,.8,.2,1) both}",
-  ".cd-title{font:600 15px/1.2 sans-serif;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}",
-  ".cd-sub{margin-top:2px;font:400 11px/1.4 sans-serif;color:var(--cd-muted);animation-delay:.05s}",
-  ".cd-count{font:500 12px/1 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.14em;color:var(--cd-muted)}",
-  ".cd-count b{color:var(--cd-ink);font-weight:500}",
-  ".cd-btn{appearance:none;border:1px solid var(--cd-line);background:transparent;color:inherit;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;cursor:pointer;flex:none;transition:background .2s ease,color .2s ease}",
-  ".cd-btn:hover{background:var(--cd-ink);color:var(--cd-bg)}",
-  ".cd-btn:focus-visible{outline:2px solid var(--cd-ink);outline-offset:2px}",
+  ".cd-below{display:flex;flex-direction:column;align-items:center;gap:3px;width:min(100%,560px);text-align:center;padding-bottom:.2em}",
+  ".cd-below>*{display:block;animation:cd-in .6s cubic-bezier(.2,.8,.2,1) both}",
+  ".cd-title{font:600 14px/1.25 sans-serif;letter-spacing:-.01em}",
+  ".cd-sub{font:400 11px/1.4 sans-serif;color:var(--cd-muted);animation-delay:.05s}",
   ".cd-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}",
-  "@keyframes cd-in{from{transform:translateY(100%);opacity:0}to{transform:none;opacity:1}}",
-  "@media (prefers-reduced-motion:reduce){.cd-card,.cd-card[data-fly='1']{transition:opacity .3s ease}.cd-cap>*{animation:none}}",
+  "@keyframes cd-in{from{transform:translateY(60%);opacity:0}to{transform:none;opacity:1}}",
+  "@media (prefers-reduced-motion:reduce){.cd-card,.cd-card[data-fly='1']{transition:opacity .3s ease}.cd-below>*{animation:none}}",
 ].join("\n")
 
 type Override = { i: number; x: number; y: number; r: number; mode: "drag" | "fly" | "snap" }
@@ -408,6 +402,10 @@ export default function CardDeckCarousel({
             </div>
           )
         })}
+      </div>
+      <div className="cd-below" key={top} aria-live="polite">
+        {s.title ? <span className="cd-title">{s.title}</span> : null}
+        {s.caption ? <span className="cd-sub">{s.caption}</span> : null}
       </div>
       <div className="cd-sr" aria-live="polite">
         {"Card " + (top + 1) + " of " + n + (s.title ? ": " + s.title : "")}

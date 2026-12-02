@@ -1479,10 +1479,11 @@ export default function App() {
                             slides={CERTIFICATES.map(c => ({
                               title: c.title,
                               caption: c.issuer,
-                              image: c.preview,
-                              href: c.credentialUrl || c.file
+                              image: c.preview
                             }))}
                             aspect="1.414 / 1"
+                            height="480px"
+                            cardWidth="min(88vw, 420px)"
                             scatter={7}
                             autoplay={4500}
                           />
