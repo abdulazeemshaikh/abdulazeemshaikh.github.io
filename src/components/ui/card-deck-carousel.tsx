@@ -240,7 +240,7 @@ const CD_CSS = [
 type Override = { i: number; x: number; y: number; r: number; mode: "drag" | "fly" | "snap" }
 
 export default function CardDeckCarousel({
-  slides = DEFAULT_SLIDES,
+  slides = [],
   height = "420px",
   cardWidth = "min(78vw, 320px)",
   aspect = "1.414 / 1",
@@ -351,13 +351,6 @@ export default function CardDeckCarousel({
     if (isThrow(dx, d.vx, w)) throwTop(dx, dx, dy, dy)
     else setOver(null)
   }
-  const onKey = (e: React.KeyboardEvent) => {
-    lastTouch.current = performance.now()
-    if (e.key === "ArrowRight") throwTop(1)
-    else if (e.key === "ArrowLeft") pullBack()
-    else return
-    e.preventDefault()
-  }
 
   const s = slides[top] || {}
 
@@ -380,8 +373,6 @@ export default function CardDeckCarousel({
       role="region"
       aria-roledescription="carousel"
       aria-label={ariaLabel}
-      tabIndex={0}
-      onKeyDown={onKey}
     >
       <style>{CD_CSS}</style>
       <div ref={deckRef} className="cd-deck">
@@ -412,35 +403,11 @@ export default function CardDeckCarousel({
               onPointerMove={isTop ? onMove : undefined}
               onPointerUp={isTop ? onUp : undefined}
               onPointerCancel={isTop ? onUp : undefined}
-              onClick={() => {
-                if (isTop && sl.href) {
-                  window.location.href = sl.href
-                }
-              }}
             >
               {srcs[i] ? <img src={srcs[i]} alt={isTop ? sl.alt || sl.title || "" : ""} draggable={false} /> : null}
             </div>
           )
         })}
-      </div>
-      <div className="cd-meta">
-        <button type="button" className="cd-btn" aria-label="Previous" onClick={() => ((lastTouch.current = performance.now()), pullBack())}>
-          <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-            <path d="M10 3 5 8l5 5" stroke="currentColor" strokeWidth="1.4" />
-          </svg>
-        </button>
-        <div className="cd-cap" key={top} aria-hidden="true">
-          {s.title ? <span className="cd-title">{s.title}</span> : null}
-          {s.caption ? <span className="cd-sub">{s.caption}</span> : null}
-        </div>
-        <span className="cd-count" aria-hidden="true">
-          <b>{pad2(top + 1)}</b> / {pad2(n)}
-        </span>
-        <button type="button" className="cd-btn" aria-label="Next" onClick={() => ((lastTouch.current = performance.now()), throwTop(1))}>
-          <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-            <path d="m6 3 5 5-5 5" stroke="currentColor" strokeWidth="1.4" />
-          </svg>
-        </button>
       </div>
       <div className="cd-sr" aria-live="polite">
         {"Card " + (top + 1) + " of " + n + (s.title ? ": " + s.title : "")}

@@ -1474,7 +1474,7 @@ export default function App() {
                         <div className="flex items-center gap-2.5 w-full mb-4">
                           <h2 className="text-sm font-bold tracking-tight text-black">Certificates ({CERTIFICATES.length})</h2>
                         </div>
-                        <div className="w-full bg-white border border-black/5 rounded-lg overflow-hidden relative py-6">
+                        <div className="w-full relative">
                           <CardDeckCarousel
                             slides={CERTIFICATES.map(c => ({
                               title: c.title,
