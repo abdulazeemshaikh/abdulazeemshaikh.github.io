@@ -214,7 +214,7 @@ function useSlideImages(slides: Slide[]): string[] {
 }
 
 const CD_CSS = [
-  ".cd-root{position:relative;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(16px,2.5vh,28px);overflow:visible;background:transparent;color:var(--cd-ink);outline:none;padding:12px 24px;box-sizing:border-box}",
+  ".cd-root{position:relative;width:100%;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:clamp(16px,2.5vh,28px);overflow:visible;background:transparent;color:var(--cd-ink);outline:none;padding:12px 0;box-sizing:border-box}",
   ".cd-deck{position:relative;width:var(--cd-w);aspect-ratio:var(--cd-aspect);max-height:calc(var(--cd-h) * .62);max-width:calc(var(--cd-h) * .62 * var(--cd-ar));touch-action:pan-y}",
   ".cd-card{position:absolute;inset:0;border-radius:12px;overflow:hidden;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.12),0 20px 40px -20px rgba(0,0,0,.35);transition:transform .6s cubic-bezier(.2,.8,.2,1),opacity .4s ease,filter .4s ease;will-change:transform}",
   ".cd-card[data-top='1']{cursor:grab}",
@@ -222,7 +222,7 @@ const CD_CSS = [
   ".cd-card[data-fly='1']{transition:transform .45s cubic-bezier(.3,.5,.3,1),opacity .45s ease}",
   ".cd-card[data-snap='1']{transition:none}",
   ".cd-card img{position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:contain;background:#fff;display:block;pointer-events:none;user-select:none}",
-  ".cd-below{display:flex;flex-direction:column;align-items:center;gap:3px;width:min(100%,560px);text-align:center;padding-bottom:.2em}",
+  ".cd-below{display:flex;flex-direction:column;align-items:flex-start;gap:3px;width:min(100%,560px);text-align:left;padding-bottom:.2em}",
   ".cd-below>*{display:block;animation:cd-in .6s cubic-bezier(.2,.8,.2,1) both}",
   ".cd-title{font:600 14px/1.25 sans-serif;letter-spacing:-.01em}",
   ".cd-sub{font:400 11px/1.4 sans-serif;color:var(--cd-muted);animation-delay:.05s}",
