@@ -8,6 +8,7 @@ import { UnicornBackground } from './components/UnicornBackground';
 import { SplineBackground } from './components/SplineBackground';
 import { GlossCluster } from './components/ui/gloss-cluster';
 import CardDeckCarousel from './components/ui/card-deck-carousel';
+import { DraggableCardBody, DraggableCardContainer } from './components/ui/draggable-card';
 import { CERTIFICATES } from './data/certificates';
 // ...
 
@@ -130,6 +131,15 @@ export default function App() {
       location: 'Ghana, Accra',
       flag: '🇬🇭',
     },
+  ];
+
+  // Scattered resting positions for the draggable post cards (stacked vertically on mobile).
+  const postCardLayout = [
+    'lg:left-0 lg:top-4 lg:-rotate-[5deg]',
+    'lg:left-[19%] lg:top-[210px] lg:rotate-[4deg]',
+    'lg:left-[38%] lg:top-0 lg:-rotate-[3deg]',
+    'lg:left-[56%] lg:top-[190px] lg:rotate-[6deg]',
+    'lg:left-[73%] lg:top-[70px] lg:-rotate-[6deg]',
   ];
 
   const [likedPosts, setLikedPosts] = useState<Record<string, boolean>>(() => {
@@ -1122,8 +1132,8 @@ export default function App() {
 
                       {/* Clean Visual Media Feed — below the certificates */}
                       <section className="w-full max-w-[976px] mt-4 order-5 sm:order-5 min-w-0">
-                        <div className="flex flex-row flex-wrap items-start justify-start gap-8 w-full">
-                          {mediaItems.map((item) => {
+                        <DraggableCardContainer className="relative flex w-full flex-col items-center gap-12 px-2 lg:block lg:h-[780px] lg:px-0">
+                          {mediaItems.map((item, index) => {
                             const isLiked = !!likedPosts[item.id];
                           const likes = postLikes[item.id] || 0;
                           const shares = postShares[item.id] || 0;
@@ -1137,10 +1147,10 @@ export default function App() {
                           const slideIndex = Math.min(mediaSlideIndex[item.id] || 0, slides.length - 1);
 
                           return (
-                            <motion.div
+                            <DraggableCardBody
                               key={item.id}
-                              variants={cardVariants}
-                              className="group relative flex flex-col max-w-[210px] w-auto text-left shrink-0"
+                              style={{ touchAction: 'pan-y' }}
+                              className={`group flex w-full max-w-[320px] min-h-0 cursor-grab flex-col overflow-visible rounded-xl bg-white p-2.5 text-left shadow-xl active:cursor-grabbing hover:z-50 focus-within:z-50 lg:absolute lg:mx-0 lg:w-[264px] lg:max-w-none ${postCardLayout[index] ?? ''}`}
                             >
                               {/* Media Image with Double-Tap to Like (Adaptive natural aspect ratio, no container constraints) */}
                               <div className="relative inline-block">
@@ -1168,7 +1178,7 @@ export default function App() {
                                 }}
                               >
                                 {isCarousel ? (
-                                  <div className="relative w-[210px]">
+                                  <div className="relative w-full">
                                     <div
                                       ref={(el) => {
                                         mediaTrackRefs.current[item.id] = el;
@@ -1180,7 +1190,7 @@ export default function App() {
                                           prev[item.id] === idx ? prev : { ...prev, [item.id]: idx }
                                         );
                                       }}
-                                      className="no-scrollbar flex overflow-x-auto snap-x snap-mandatory w-[210px] aspect-[4/5]"
+                                      className="no-scrollbar flex overflow-x-auto snap-x snap-mandatory w-full aspect-[4/5]"
                                     >
                                       {slides.map((src, idx) => (
                                         <div
@@ -1241,7 +1251,7 @@ export default function App() {
                                   <img 
                                     src={item.src} 
                                     alt={item.alt} 
-                                    className="w-auto h-auto max-w-[210px] max-h-[260px] object-contain block pointer-events-none" 
+                                    className="w-full h-auto max-h-[300px] object-contain block pointer-events-none" 
                                   />
                                 )}
 
@@ -1472,10 +1482,10 @@ export default function App() {
                                   </form>
                                 )}
                               </div>
-                            </motion.div>
+                            </DraggableCardBody>
                           );
                         })}
-                        </div>
+                        </DraggableCardContainer>
                       </section>
 
                       {/* Card Deck Carousel — below the media posts */}
