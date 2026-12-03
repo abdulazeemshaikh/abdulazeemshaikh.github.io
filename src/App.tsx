@@ -121,6 +121,15 @@ export default function App() {
       location: 'Ghana, Accra',
       flag: '🇬🇭',
     },
+    {
+      id: 'raining-accra',
+      src: 'assets/raining-accra.jpg',
+      alt: 'Storm clouds over Accra with rain in the distance',
+      date: 'Dec 3, 2026 • 6:30 PM',
+      caption: 'Raining',
+      location: 'Ghana, Accra',
+      flag: '🇬🇭',
+    },
   ];
 
   const [likedPosts, setLikedPosts] = useState<Record<string, boolean>>(() => {
