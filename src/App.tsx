@@ -232,6 +232,7 @@ export default function App() {
     index?: number;
   } | null>(null);
   const mediaClickTimeout = useRef<number | null>(null);
+  const lightboxCommentInputRef = useRef<HTMLInputElement>(null);
   const [mediaSlideIndex, setMediaSlideIndex] = useState<Record<string, number>>({});
   const mediaTrackRefs = useRef<Record<string, HTMLDivElement | null>>({});
   const postViewsCheckStarted = useRef(false);
@@ -1251,7 +1252,7 @@ export default function App() {
                                   <img 
                                     src={item.src} 
                                     alt={item.alt} 
-                                    className="w-full h-auto max-h-[300px] object-contain block pointer-events-none" 
+                                    className="w-full h-auto object-contain block pointer-events-none" 
                                   />
                                 )}
 
@@ -1761,6 +1762,8 @@ export default function App() {
               const lbViews = postViews[lbId] || 0;
               const lbImages = lightboxImage.images || [];
               const lbIndex = lightboxImage.index ?? 0;
+              const lbItem = mediaItems.find((item) => item.id === lbId);
+              const lbInput = commentInputs[lbId] || '';
               const changeLightboxSlide = (dir: number) => {
                 if (lbImages.length < 2) return;
                 const next = (lbIndex + dir + lbImages.length) % lbImages.length;
@@ -1776,113 +1779,159 @@ export default function App() {
                 >
                   <button
                     onClick={() => setLightboxImage(null)}
-                    className="absolute top-6 right-6 text-white/70 hover:text-white bg-white/10 hover:bg-white/20 p-2.5 rounded-full transition-all duration-200"
+                    className="absolute top-4 right-4 sm:top-6 sm:right-6 text-white/70 hover:text-white bg-white/10 hover:bg-white/20 p-2.5 rounded-full transition-all duration-200 z-10"
                     aria-label="Close full view"
                   >
                     <X size={22} />
                   </button>
+
+                  {/* The full post card, enlarged */}
                   <motion.div
-                    initial={{ scale: 0.85, opacity: 0 }}
+                    initial={{ scale: 0.9, opacity: 0 }}
                     animate={{ scale: 1, opacity: 1 }}
-                    exit={{ scale: 0.85, opacity: 0 }}
+                    exit={{ scale: 0.9, opacity: 0 }}
                     transition={{ type: 'spring', damping: 25, stiffness: 220 }}
                     onClick={(e) => e.stopPropagation()}
-                    className="relative flex flex-row items-center gap-6 max-h-[88vh]"
+                    className="relative flex w-full max-w-[420px] max-h-[90vh] flex-col overflow-hidden rounded-2xl bg-white shadow-2xl cursor-default"
                   >
                     {/* Image */}
-                    <div className="flex flex-col items-center gap-3">
-                      <div className="relative">
-                        <img
-                          src={lightboxImage.src}
-                          alt={lightboxImage.alt}
-                          className="max-w-[80vw] max-h-[85vh] w-auto h-auto object-contain rounded-lg shadow-2xl select-none"
-                        />
-
-                        {lbImages.length > 1 && (
-                          <>
-                            <button
-                              type="button"
-                              aria-label="Previous image"
-                              onClick={() => changeLightboxSlide(-1)}
-                              className="absolute left-2 top-1/2 -translate-y-1/2 flex items-center justify-center w-9 h-9 rounded-full bg-black/50 text-white backdrop-blur-sm hover:bg-black/70 transition-colors active:scale-90"
-                            >
-                              <ChevronLeft size={20} strokeWidth={2} />
-                            </button>
-                            <button
-                              type="button"
-                              aria-label="Next image"
-                              onClick={() => changeLightboxSlide(1)}
-                              className="absolute right-2 top-1/2 -translate-y-1/2 flex items-center justify-center w-9 h-9 rounded-full bg-black/50 text-white backdrop-blur-sm hover:bg-black/70 transition-colors active:scale-90"
-                            >
-                              <ChevronRight size={20} strokeWidth={2} />
-                            </button>
-                          </>
-                        )}
-                      </div>
+                    <div className="relative flex shrink-0 items-center justify-center bg-neutral-100">
+                      <img
+                        src={lightboxImage.src}
+                        alt={lightboxImage.alt}
+                        className="max-h-[48vh] w-full object-contain select-none"
+                      />
 
                       {lbImages.length > 1 && (
-                        <div className="flex items-center gap-1.5">
-                          {lbImages.map((_, idx) => (
-                            <button
-                              key={`lb-dot-${idx}`}
-                              type="button"
-                              aria-label={`Go to image ${idx + 1}`}
-                              onClick={() => setLightboxImage({ ...lightboxImage, src: lbImages[idx], index: idx })}
-                              className={`h-1.5 rounded-full transition-all duration-200 ${
-                                idx === lbIndex ? 'w-4 bg-white' : 'w-1.5 bg-white/40 hover:bg-white/70'
-                              }`}
-                            />
-                          ))}
-                        </div>
+                        <>
+                          <button
+                            type="button"
+                            aria-label="Previous image"
+                            onClick={() => changeLightboxSlide(-1)}
+                            className="absolute left-2 top-1/2 -translate-y-1/2 flex items-center justify-center w-9 h-9 rounded-full bg-black/50 text-white backdrop-blur-sm hover:bg-black/70 transition-colors active:scale-90"
+                          >
+                            <ChevronLeft size={20} strokeWidth={2} />
+                          </button>
+                          <button
+                            type="button"
+                            aria-label="Next image"
+                            onClick={() => changeLightboxSlide(1)}
+                            className="absolute right-2 top-1/2 -translate-y-1/2 flex items-center justify-center w-9 h-9 rounded-full bg-black/50 text-white backdrop-blur-sm hover:bg-black/70 transition-colors active:scale-90"
+                          >
+                            <ChevronRight size={20} strokeWidth={2} />
+                          </button>
+                          <div className="absolute bottom-2 left-1/2 -translate-x-1/2 flex items-center gap-1.5">
+                            {lbImages.map((_, idx) => (
+                              <button
+                                key={`lb-dot-${idx}`}
+                                type="button"
+                                aria-label={`Go to image ${idx + 1}`}
+                                onClick={() => setLightboxImage({ ...lightboxImage, src: lbImages[idx], index: idx })}
+                                className={`h-1.5 rounded-full transition-all duration-200 ${
+                                  idx === lbIndex ? 'w-4 bg-white' : 'w-1.5 bg-white/50 hover:bg-white/80'
+                                }`}
+                              />
+                            ))}
+                          </div>
+                        </>
                       )}
                     </div>
 
-                    {/* Vertical action sidebar */}
-                    <div className="flex flex-col items-center gap-6">
-                      {/* Like */}
-                      <button
-                        onClick={() => handleToggleLike(lbId)}
-                        className="flex flex-col items-center gap-1.5 cursor-pointer active:scale-90 transition-transform duration-150 bg-transparent border-none p-0"
-                        aria-label="Like"
-                      >
-                        <Heart
-                          size={26}
-                          strokeWidth={1.8}
-                          className={lbIsLiked ? 'fill-red-500 text-red-500' : 'text-white/80'}
-                        />
-                        {lbLikes > 0 && (
-                          <span className="text-[12px] font-medium text-white/70 leading-none">{lbLikes}</span>
-                        )}
-                      </button>
+                    {/* Card details + comments */}
+                    <div className="flex min-h-0 flex-col gap-2.5 overflow-y-auto p-4">
+                      {lbItem?.date && (
+                        <div className="text-[10px] text-black/35 font-medium tracking-tight select-none leading-tight">
+                          {lbItem.date}
+                        </div>
+                      )}
 
-                      {/* Comment */}
-                      <button
-                        onClick={() => { setLightboxImage(null); setActiveCommentPostId(lbId); }}
-                        className="flex flex-col items-center gap-1.5 cursor-pointer active:scale-90 transition-transform duration-150 bg-transparent border-none p-0 text-white/80 hover:text-white"
-                        aria-label="Comment"
-                      >
-                        <MessageCircle size={26} strokeWidth={1.8} />
-                        {lbComments.length > 0 && (
-                          <span className="text-[12px] font-medium text-white/70 leading-none">{lbComments.length}</span>
-                        )}
-                      </button>
+                      {lbItem?.caption && (
+                        <p className="text-[15px] font-semibold text-black/85 tracking-tight leading-snug">
+                          {lbItem.caption}
+                        </p>
+                      )}
 
-                      {/* Share */}
-                      <button
-                        onClick={() => handleShare(lbId)}
-                        className="flex flex-col items-center gap-1.5 cursor-pointer active:scale-90 transition-transform duration-150 bg-transparent border-none p-0 text-white/80 hover:text-white"
-                        aria-label="Share"
-                      >
-                        <Send size={24} strokeWidth={1.8} className="-rotate-12" />
-                        {lbShares > 0 && (
-                          <span className="text-[12px] font-medium text-white/70 leading-none">{lbShares}</span>
-                        )}
-                      </button>
+                      {lbItem?.location && (
+                        <div className="flex items-center gap-1.5 self-start rounded-full bg-neutral-100 px-2.5 py-1">
+                          {lbItem.flag && <span className="text-[10px] leading-none">{lbItem.flag}</span>}
+                          <span className="text-[10px] font-medium tracking-tight text-black/60">{lbItem.location}</span>
+                        </div>
+                      )}
 
-                      {/* Views (read-only) */}
-                      <div className="flex flex-col items-center gap-1.5 text-white/50" title={`${lbViews} views`}>
-                        <Eye size={24} strokeWidth={1.8} />
-                        <span className="text-[12px] font-medium leading-none">{lbViews}</span>
+                      <div className="flex items-center gap-4 pt-0.5">
+                        <button
+                          onClick={() => handleToggleLike(lbId)}
+                          aria-label="Like"
+                          className="flex items-center gap-1 text-black hover:text-red-500 transition-colors cursor-pointer active:scale-90 duration-150 p-0 border-none bg-transparent"
+                        >
+                          <Heart size={19} strokeWidth={1.8} className={lbIsLiked ? 'fill-red-500 text-red-500 scale-110' : ''} />
+                          {lbLikes > 0 && <span className="text-[11px] font-medium text-black/70 leading-none">{lbLikes}</span>}
+                        </button>
+
+                        <button
+                          onClick={() => lightboxCommentInputRef.current?.focus()}
+                          aria-label="Comment"
+                          className="flex items-center gap-1 text-black hover:text-black/60 transition-colors cursor-pointer active:scale-90 duration-150 p-0 border-none bg-transparent"
+                        >
+                          <MessageCircle size={19} strokeWidth={1.8} />
+                          {lbComments.length > 0 && <span className="text-[11px] font-medium text-black/70 leading-none">{lbComments.length}</span>}
+                        </button>
+
+                        <button
+                          onClick={() => handleShare(lbId)}
+                          aria-label="Share"
+                          className="flex items-center gap-1 text-black hover:text-black/60 transition-colors cursor-pointer active:scale-90 duration-150 p-0 border-none bg-transparent"
+                        >
+                          <Send size={18} strokeWidth={1.8} className="-rotate-12" />
+                          {lbShares > 0 && <span className="text-[11px] font-medium text-black/70 leading-none">{lbShares}</span>}
+                        </button>
+
+                        <div className="flex items-center gap-1 text-black/45 ml-0.5" title={`${lbViews} views`}>
+                          <Eye size={18} strokeWidth={1.8} className="text-black/55" />
+                          <span className="text-[11px] font-medium text-black/60 leading-none">{lbViews}</span>
+                        </div>
+                      </div>
+
+                      <div className="mt-1 border-t border-black/10 pt-3">
+                        <div className="text-[11px] font-semibold text-black/60">
+                          Comments{lbComments.length > 0 ? ` (${lbComments.length})` : ''}
+                        </div>
+
+                        <div className="mt-2 flex max-h-[17vh] flex-col items-start gap-1.5 overflow-y-auto pr-1">
+                          {lbComments.length === 0 ? (
+                            <p className="text-[11px] text-black/35">No comments yet.</p>
+                          ) : (
+                            lbComments.map((comm) => (
+                              <div
+                                key={comm.id}
+                                className="text-[11px] text-black/85 bg-black/[0.04] border border-black/5 px-3 py-1.5 w-fit max-w-full break-words leading-tight rounded-[14px]"
+                              >
+                                {comm.text}
+                              </div>
+                            ))
+                          )}
+                        </div>
+
+                        <form
+                          onSubmit={(e) => handleAddComment(lbId, e)}
+                          className="mt-2 flex w-full items-center bg-black/[0.03] border border-black/10 rounded-full px-3 py-1.5 focus-within:border-black/25 transition-colors"
+                        >
+                          <input
+                            ref={lightboxCommentInputRef}
+                            type="text"
+                            value={lbInput}
+                            onChange={(e) => setCommentInputs((prev) => ({ ...prev, [lbId]: e.target.value }))}
+                            placeholder="Write a comment..."
+                            className="flex-1 min-w-0 text-[11px] bg-transparent border-none outline-none text-black placeholder:text-black/35"
+                          />
+                          <button
+                            type="submit"
+                            disabled={!lbInput.trim()}
+                            className="text-[11px] font-semibold text-black disabled:text-black/20 hover:opacity-70 cursor-pointer disabled:cursor-not-allowed transition-opacity ml-1.5 shrink-0"
+                          >
+                            Post
+                          </button>
+                        </form>
                       </div>
                     </div>
                   </motion.div>
