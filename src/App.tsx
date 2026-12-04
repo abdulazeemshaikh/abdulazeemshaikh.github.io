@@ -1774,9 +1774,23 @@ export default function App() {
               </motion.div>
             )}
 
-            {/* Big Image Lightbox Pop-up — the exact same post card, centered */}
+            {/* Post carousel — the clicked post with the others beside it */}
             {lightboxImage && (() => {
-              const lbItem = mediaItems.find((item) => item.id === lightboxImage.id);
+              const activeIndex = Math.max(0, mediaItems.findIndex((item) => item.id === lightboxImage.id));
+              const total = mediaItems.length;
+              const select = (item: MediaItemData) => {
+                setLightboxImage({
+                  src: item.images && item.images.length > 0 ? item.images[0] : item.src,
+                  alt: item.alt,
+                  id: item.id,
+                  images: item.images && item.images.length > 0 ? item.images : undefined,
+                  index: item.images && item.images.length > 0 ? 0 : undefined,
+                });
+              };
+              const step = (dir: number) => {
+                if (total < 2) return;
+                select(mediaItems[(activeIndex + dir + total) % total]);
+              };
               return (
                 <motion.div
                   initial={{ opacity: 0 }}
@@ -1787,22 +1801,62 @@ export default function App() {
                 >
                   <button
                     onClick={() => setLightboxImage(null)}
-                    className="absolute top-4 right-4 sm:top-6 sm:right-6 text-white/70 hover:text-white bg-white/10 hover:bg-white/20 p-2.5 rounded-full transition-all duration-200 z-10"
+                    className="absolute top-4 right-4 sm:top-6 sm:right-6 text-white/70 hover:text-white bg-white/10 hover:bg-white/20 p-2.5 rounded-full transition-all duration-200 z-40"
                     aria-label="Close full view"
                   >
                     <X size={22} />
                   </button>
 
-                  <motion.div
-                    initial={{ scale: 0.9, opacity: 0 }}
-                    animate={{ scale: 1, opacity: 1 }}
-                    exit={{ scale: 0.9, opacity: 0 }}
-                    transition={{ type: 'spring', damping: 25, stiffness: 220 }}
-                    onClick={(e) => e.stopPropagation()}
-                    className="group relative flex w-[min(90vw,420px)] flex-col overflow-visible rounded-xl bg-white p-2.5 text-left shadow-2xl cursor-default"
-                  >
-                    {lbItem ? renderPostContent(lbItem, true) : null}
-                  </motion.div>
+                  {total > 1 && (
+                    <>
+                      <button
+                        type="button"
+                        onClick={(e) => { e.stopPropagation(); step(-1); }}
+                        aria-label="Previous post"
+                        className="absolute left-2 sm:left-8 top-1/2 -translate-y-1/2 z-40 flex items-center justify-center w-10 h-10 rounded-full bg-white/10 text-white/80 backdrop-blur-sm hover:bg-white/20 hover:text-white transition-colors active:scale-90"
+                      >
+                        <ChevronLeft size={22} strokeWidth={2} />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={(e) => { e.stopPropagation(); step(1); }}
+                        aria-label="Next post"
+                        className="absolute right-2 sm:right-8 top-1/2 -translate-y-1/2 z-40 flex items-center justify-center w-10 h-10 rounded-full bg-white/10 text-white/80 backdrop-blur-sm hover:bg-white/20 hover:text-white transition-colors active:scale-90"
+                      >
+                        <ChevronRight size={22} strokeWidth={2} />
+                      </button>
+                    </>
+                  )}
+
+                  <div className="relative flex h-[86vh] w-full items-center justify-center [--offset:58vw] sm:[--offset:460px]">
+                    {mediaItems.map((item, index) => {
+                      const raw = index - activeIndex;
+                      const diff = ((raw + total + Math.floor(total / 2)) % total) - Math.floor(total / 2);
+                      const isActive = diff === 0;
+                      return (
+                        <div
+                          key={item.id}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            if (!isActive) select(item);
+                          }}
+                          style={{
+                            transform: `translate(-50%, -50%) translateX(calc(${diff} * var(--offset))) scale(${isActive ? 1 : 0.8})`,
+                            opacity: isActive ? 1 : 0.45,
+                          }}
+                          className={`absolute left-1/2 top-1/2 w-[min(90vw,420px)] transition-all duration-500 ease-out ${
+                            isActive ? 'z-20' : 'z-10 cursor-pointer'
+                          }`}
+                        >
+                          <div className={isActive ? '' : 'pointer-events-none select-none'}>
+                            <div className="group relative flex flex-col overflow-visible rounded-xl bg-white p-2.5 text-left shadow-2xl cursor-default">
+                              {renderPostContent(item, true)}
+                            </div>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
                 </motion.div>
               );
             })()}
