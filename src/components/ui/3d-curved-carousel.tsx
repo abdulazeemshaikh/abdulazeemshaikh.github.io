@@ -497,6 +497,52 @@ export function CurvedLensCarousel({
     scheduleSettle();
   };
 
+  const goRef = useRef(go);
+  goRef.current = go;
+  const totalRef = useRef(total);
+  totalRef.current = total;
+
+  // Trackpad / Magic Mouse horizontal scrolling moves one slide per gesture.
+  // Inertia events after a flick are ignored until the gesture comes to rest.
+  const wheelStateRef = useRef({ accumulated: 0, lastTime: 0, armed: true });
+  useEffect(() => {
+    const element = rootRef.current;
+    if (!element) return;
+
+    const handleWheel = (event: WheelEvent) => {
+      if (totalRef.current < 2) return;
+      const horizontal =
+        Math.abs(event.deltaX) > Math.abs(event.deltaY) || event.shiftKey;
+      if (!horizontal) return;
+      const target = event.target as HTMLElement | null;
+      if (target?.closest('[data-media-track]')) return;
+
+      event.preventDefault();
+      const now = performance.now();
+      const wheel = wheelStateRef.current;
+      const primary =
+        Math.abs(event.deltaX) >= Math.abs(event.deltaY) ? event.deltaX : event.deltaY;
+
+      if (now - wheel.lastTime > 220) {
+        wheel.accumulated = 0;
+        wheel.armed = true;
+      }
+      wheel.lastTime = now;
+      if (!wheel.armed) return;
+
+      wheel.accumulated += primary;
+      if (Math.abs(wheel.accumulated) >= 42) {
+        const direction = wheel.accumulated > 0 ? 1 : -1;
+        wheel.accumulated = 0;
+        wheel.armed = false;
+        goRef.current(direction);
+      }
+    };
+
+    element.addEventListener('wheel', handleWheel, { passive: false });
+    return () => element.removeEventListener('wheel', handleWheel);
+  }, []);
+
   const handlePointerDown = (event: React.PointerEvent) => {
     if (total < 2) return;
     if (event.pointerType === 'mouse' && event.button !== 0) return;
@@ -630,14 +676,6 @@ export function CurvedLensCarousel({
             "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E\")",
         }}
       />
-
-      {/* HUD */}
-      <div className="pointer-events-none absolute left-5 right-5 top-5 z-30 flex items-center justify-between text-[10px] uppercase tracking-[0.22em] text-white/55 sm:left-10 sm:right-10 sm:top-8">
-        <span>Abdul Azeem — Journal</span>
-      </div>
-      <div className="pointer-events-none absolute bottom-6 left-10 z-30 hidden text-[10px] uppercase tracking-[0.22em] text-white/45 sm:block">
-        Drag · Swipe · Arrow keys
-      </div>
 
       <button
         type="button"
