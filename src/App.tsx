@@ -898,7 +898,8 @@ export default function App() {
                                   <img 
                                     src={item.src} 
                                     alt={item.alt} 
-                                    className="w-full h-auto object-contain block pointer-events-none" 
+                                    draggable={false}
+                                    className="w-full h-auto object-contain block pointer-events-none select-none" 
                                   />
                                 )}
 
