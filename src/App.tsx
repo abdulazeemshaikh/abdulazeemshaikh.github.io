@@ -775,7 +775,7 @@ export default function App() {
 
 
 
-  const renderPostContent = (item: MediaItemData, isLightboxView = false) => {
+  const renderPostContent = (item: MediaItemData, isLightboxView = false, interactive = true) => {
     const isLiked = !!likedPosts[item.id];
     const likes = postLikes[item.id] || 0;
     const shares = postShares[item.id] || 0;
@@ -822,7 +822,7 @@ export default function App() {
                                       ref={(el) => {
                                         if (!el) return;
                                         if (isLightboxView) {
-                                          lightboxMediaTrackRefs.current[item.id] = el;
+                                          if (interactive) lightboxMediaTrackRefs.current[item.id] = el;
                                           requestAnimationFrame(() => {
                                             el.scrollLeft = el.clientWidth * slideIndex;
                                           });
@@ -898,8 +898,7 @@ export default function App() {
                                   <img 
                                     src={item.src} 
                                     alt={item.alt} 
-                                    draggable={false}
-                                    className="w-full h-auto object-contain block pointer-events-none select-none" 
+                                    className="w-full h-auto object-contain block pointer-events-none" 
                                   />
                                 )}
 
@@ -1776,91 +1775,23 @@ export default function App() {
             )}
 
             {/* Post carousel — the clicked post with the others beside it */}
-            {lightboxImage && (() => {
-              const activeIndex = Math.max(0, mediaItems.findIndex((item) => item.id === lightboxImage.id));
-              const total = mediaItems.length;
-              const select = (item: MediaItemData) => {
-                setLightboxImage({
-                  src: item.images && item.images.length > 0 ? item.images[0] : item.src,
-                  alt: item.alt,
-                  id: item.id,
-                  images: item.images && item.images.length > 0 ? item.images : undefined,
-                  index: item.images && item.images.length > 0 ? 0 : undefined,
-                });
-              };
-              const step = (dir: number) => {
-                if (total < 2) return;
-                select(mediaItems[(activeIndex + dir + total) % total]);
-              };
-              return (
-                <motion.div
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  exit={{ opacity: 0 }}
-                  onClick={() => setLightboxImage(null)}
-                  className="fixed inset-0 bg-black/85 backdrop-blur-md z-[120] flex items-center justify-center p-4 sm:p-8 cursor-zoom-out"
-                >
-                  <button
-                    onClick={() => setLightboxImage(null)}
-                    className="absolute top-4 right-4 sm:top-6 sm:right-6 text-white/70 hover:text-white bg-white/10 hover:bg-white/20 p-2.5 rounded-full transition-all duration-200 z-40"
-                    aria-label="Close full view"
-                  >
-                    <X size={22} />
-                  </button>
-
-                  {total > 1 && (
-                    <>
-                      <button
-                        type="button"
-                        onClick={(e) => { e.stopPropagation(); step(-1); }}
-                        aria-label="Previous post"
-                        className="absolute left-2 sm:left-8 top-1/2 -translate-y-1/2 z-40 flex items-center justify-center w-10 h-10 rounded-full bg-white/10 text-white/80 backdrop-blur-sm hover:bg-white/20 hover:text-white transition-colors active:scale-90"
-                      >
-                        <ChevronLeft size={22} strokeWidth={2} />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={(e) => { e.stopPropagation(); step(1); }}
-                        aria-label="Next post"
-                        className="absolute right-2 sm:right-8 top-1/2 -translate-y-1/2 z-40 flex items-center justify-center w-10 h-10 rounded-full bg-white/10 text-white/80 backdrop-blur-sm hover:bg-white/20 hover:text-white transition-colors active:scale-90"
-                      >
-                        <ChevronRight size={22} strokeWidth={2} />
-                      </button>
-                    </>
-                  )}
-
-                  <div className="relative flex h-[86vh] w-full items-center justify-center [--offset:58vw] sm:[--offset:460px]">
-                    {mediaItems.map((item, index) => {
-                      const raw = index - activeIndex;
-                      const diff = ((raw + total + Math.floor(total / 2)) % total) - Math.floor(total / 2);
-                      const isActive = diff === 0;
-                      return (
-                        <div
-                          key={item.id}
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            if (!isActive) select(item);
-                          }}
-                          style={{
-                            transform: `translate(-50%, -50%) translateX(calc(${diff} * var(--offset))) scale(${isActive ? 1 : 0.8})`,
-                            opacity: isActive ? 1 : 0.45,
-                          }}
-                          className={`absolute left-1/2 top-1/2 w-[min(90vw,420px)] transition-all duration-500 ease-out ${
-                            isActive ? 'z-20' : 'z-10 cursor-pointer'
-                          }`}
-                        >
-                          <div className={isActive ? '' : 'pointer-events-none select-none'}>
-                            <div className="group relative flex flex-col overflow-visible rounded-xl bg-white p-2.5 text-left shadow-2xl cursor-default">
-                              {renderPostContent(item, true)}
-                            </div>
-                          </div>
-                        </div>
-                      );
-                    })}
-                  </div>
-                </motion.div>
-              );
-            })()}
+            {lightboxImage && (
+              <PostCarousel
+                items={mediaItems}
+                activeId={lightboxImage.id}
+                renderContent={renderPostContent}
+                onSelect={(item: MediaItemData) =>
+                  setLightboxImage({
+                    src: item.images && item.images.length > 0 ? item.images[0] : item.src,
+                    alt: item.alt,
+                    id: item.id,
+                    images: item.images && item.images.length > 0 ? item.images : undefined,
+                    index: item.images && item.images.length > 0 ? 0 : undefined,
+                  })
+                }
+                onRequestClose={() => setLightboxImage(null)}
+              />
+            )}
           </AnimatePresence>
         </motion.div>
       </main>
@@ -1880,5 +1811,263 @@ export default function App() {
 
       {/* Background Ambient Glow removed */}
     </div>
+  );
+}
+
+/**
+ * Horizontal, infinite post carousel used by the full-screen post viewer.
+ * A single track slides between cards, so neighbours move together with the
+ * active card instead of independently flying around.
+ */
+function PostCarousel({
+  items,
+  activeId,
+  renderContent,
+  onSelect,
+  onRequestClose,
+}: {
+  items: any[];
+  activeId: string;
+  renderContent: (item: any, isLightboxView?: boolean, interactive?: boolean) => React.ReactNode;
+  onSelect: (item: any) => void;
+  onRequestClose: () => void;
+}) {
+  const total = items.length;
+  const activeIndex = Math.max(0, items.findIndex((item) => item.id === activeId));
+  const [pos, setPos] = useState(activeIndex + total);
+  const [step, setStep] = useState(0);
+  const [viewportWidth, setViewportWidth] = useState(0);
+  const [noTransition, setNoTransition] = useState(true);
+  const [dragX, setDragX] = useState(0);
+  const [dragging, setDragging] = useState(false);
+  const viewportRef = useRef<HTMLDivElement>(null);
+  const startX = useRef(0);
+  const startY = useRef(0);
+  const draggedDistance = useRef(0);
+  const suppressClick = useRef(false);
+  const axisLocked = useRef<'x' | 'y' | null>(null);
+  const draggingRef = useRef(false);
+
+  // Measure one card + gap so the slide distance stays pixel-perfect.
+  useEffect(() => {
+    const measure = () => {
+      const viewport = viewportRef.current;
+      if (!viewport) return;
+      setViewportWidth(viewport.clientWidth);
+      const slide = viewport.querySelector<HTMLElement>('[data-slide]');
+      if (!slide) return;
+      const gap = 24;
+      setStep(slide.getBoundingClientRect().width + gap);
+    };
+    measure();
+    window.addEventListener('resize', measure);
+    const raf = requestAnimationFrame(measure);
+    return () => {
+      window.removeEventListener('resize', measure);
+      cancelAnimationFrame(raf);
+    };
+  }, []);
+
+  // Allow the position to settle before enabling the slide transition.
+  useEffect(() => {
+    if (!noTransition) return;
+    if (!step) return;
+    const raf = requestAnimationFrame(() => setNoTransition(false));
+    return () => cancelAnimationFrame(raf);
+  }, [noTransition, step]);
+
+  const normalize = () => {
+    if (pos >= total * 2) {
+      setNoTransition(true);
+      setPos(pos - total);
+    } else if (pos < total) {
+      setNoTransition(true);
+      setPos(pos + total);
+    }
+  };
+
+  const goTo = (nextPos: number) => {
+    setNoTransition(false);
+    setPos(nextPos);
+  };
+
+  const activateSlot = (slot: number) => {
+    const item = items[((slot % total) + total) % total];
+    onSelect(item);
+    goTo(slot);
+  };
+
+  const stepBy = (dir: number) => {
+    if (total < 2) return;
+    activateSlot(pos + dir);
+  };
+
+  const handlePointerDown = (e: React.PointerEvent) => {
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    const target = e.target as HTMLElement;
+    if (target.closest('button, input, textarea, a, [data-no-drag]')) return;
+    startX.current = e.clientX;
+    startY.current = e.clientY;
+    draggedDistance.current = 0;
+    axisLocked.current = null;
+    suppressClick.current = false;
+    draggingRef.current = true;
+    setDragging(true);
+    setNoTransition(true);
+  };
+
+  const handlePointerMove = (e: React.PointerEvent) => {
+    if (!draggingRef.current) return;
+    const dx = e.clientX - startX.current;
+    const dy = e.clientY - startY.current;
+
+    if (!axisLocked.current) {
+      if (Math.abs(dx) < 6 && Math.abs(dy) < 6) return;
+      axisLocked.current = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y';
+      if (axisLocked.current === 'y') {
+        draggingRef.current = false;
+        setDragging(false);
+        setDragX(0);
+        setNoTransition(false);
+        return;
+      }
+      (e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId);
+    }
+
+    if (axisLocked.current !== 'x') return;
+    draggedDistance.current = dx;
+    if (Math.abs(dx) > 6) suppressClick.current = true;
+    setDragX(dx);
+  };
+
+  const finishDrag = () => {
+    if (!draggingRef.current) return;
+    draggingRef.current = false;
+    setDragging(false);
+    const dx = draggedDistance.current;
+    const threshold = Math.max(40, step * 0.16);
+    setDragX(0);
+    setNoTransition(false);
+    if (Math.abs(dx) > threshold) {
+      activateSlot(pos + (dx < 0 ? 1 : -1));
+    }
+    window.setTimeout(() => {
+      suppressClick.current = false;
+      draggedDistance.current = 0;
+    }, 0);
+  };
+
+  const cardWidth = Math.max(0, step - 24);
+  const center = viewportWidth ? viewportWidth / 2 - cardWidth / 2 : 0;
+  const trackStyle: React.CSSProperties = {
+    transform: `translate3d(${center - pos * step + dragX}px, 0, 0)`,
+    transition:
+      noTransition || dragging
+        ? 'none'
+        : 'transform 520ms cubic-bezier(0.22, 0.61, 0.36, 1)',
+  };
+
+  return (
+    <motion.div
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      onClick={onRequestClose}
+      className="fixed inset-0 z-[120] flex items-center justify-center bg-black/90 backdrop-blur-md cursor-zoom-out"
+    >
+      <button
+        onClick={onRequestClose}
+        className="absolute top-4 right-4 sm:top-6 sm:right-6 z-40 rounded-full bg-white/10 p-2.5 text-white/70 transition-all duration-200 hover:bg-white/20 hover:text-white"
+        aria-label="Close full view"
+      >
+        <X size={22} />
+      </button>
+
+      {total > 1 && (
+        <>
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              stepBy(-1);
+            }}
+            aria-label="Previous post"
+            className="absolute left-2 sm:left-6 top-1/2 z-40 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-white/10 text-white/80 backdrop-blur-sm transition-colors hover:bg-white/20 hover:text-white active:scale-90"
+          >
+            <ChevronLeft size={22} strokeWidth={2} />
+          </button>
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              stepBy(1);
+            }}
+            aria-label="Next post"
+            className="absolute right-2 sm:right-6 top-1/2 z-40 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-white/10 text-white/80 backdrop-blur-sm transition-colors hover:bg-white/20 hover:text-white active:scale-90"
+          >
+            <ChevronRight size={22} strokeWidth={2} />
+          </button>
+        </>
+      )}
+
+      <div
+        ref={viewportRef}
+        onPointerDown={handlePointerDown}
+        onPointerMove={handlePointerMove}
+        onPointerUp={finishDrag}
+        onPointerCancel={finishDrag}
+        onDragStart={(e) => e.preventDefault()}
+        style={{ touchAction: 'pan-y', '--cw': 'min(90vw, 460px, max(200px, calc((88vh - 140px) * 0.8)))' } as React.CSSProperties}
+        className="relative h-[90vh] w-full overflow-hidden cursor-grab active:cursor-grabbing"
+      >
+        <div
+          onTransitionEnd={(e) => {
+            if (e.propertyName === 'transform' && e.target === e.currentTarget) {
+              normalize();
+            }
+          }}
+          style={trackStyle}
+          className="flex items-center gap-6 will-change-transform"
+        >
+          {[...items, ...items, ...items].map((item, slot) => {
+            const distance = slot - pos;
+            const isActive = distance === 0;
+            const isNear = Math.abs(distance) <= 1;
+            const isVisible = Math.abs(distance) <= 1;
+            return (
+              <div
+                key={`${item.id}-${slot}`}
+                data-slide
+                onClickCapture={(e) => {
+                  if (suppressClick.current) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    return;
+                  }
+                  if (!isActive && isNear) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    activateSlot(slot);
+                  }
+                }}
+                style={{ opacity: isVisible ? (isActive ? 1 : 0.5) : 0 }}
+                className={`w-[var(--cw)] shrink-0 transition-opacity duration-300 ${
+                  isNear ? '' : 'pointer-events-none'
+                } ${isActive ? 'relative z-20' : 'relative z-10'}`}
+              >
+                <div
+                  onClick={(e) => {
+                    if (isActive) e.stopPropagation();
+                  }}
+                  className="group relative flex flex-col overflow-visible rounded-xl bg-white p-2.5 text-left shadow-2xl"
+                >
+                  {isVisible ? renderContent(item, true, isActive) : null}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    </motion.div>
   );
 }

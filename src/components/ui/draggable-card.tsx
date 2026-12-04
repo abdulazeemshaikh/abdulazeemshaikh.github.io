@@ -14,7 +14,6 @@ export const DraggableCardBody = ({
   children?: React.ReactNode;
 }) => {
   const dragged = useRef(false);
-  const cardRef = useRef<HTMLDivElement>(null);
   const [constraints, setConstraints] = useState({
     top: 0,
     left: 0,
@@ -23,15 +22,14 @@ export const DraggableCardBody = ({
   });
 
   useEffect(() => {
-    // Keep a wide drag area that updates with the viewport so the cards never
-    // hit an invisible wall while being moved around.
+    // Update constraints when component mounts or window resizes
     const updateConstraints = () => {
       if (typeof window !== "undefined") {
         setConstraints({
-          top: -window.innerHeight * 1.2,
-          left: -window.innerWidth * 1.2,
-          right: window.innerWidth * 1.2,
-          bottom: window.innerHeight * 1.2,
+          top: -window.innerHeight / 2,
+          left: -window.innerWidth / 2,
+          right: window.innerWidth / 2,
+          bottom: window.innerHeight / 2,
         });
       }
     };
@@ -46,19 +44,14 @@ export const DraggableCardBody = ({
 
   return (
     <motion.div
-      ref={cardRef}
       drag
       dragConstraints={constraints}
-      dragMomentum={false}
-      dragElastic={0.06}
       onDragStart={() => {
         dragged.current = true;
         document.body.style.cursor = "grabbing";
-        if (cardRef.current) cardRef.current.style.zIndex = "200";
       }}
       onDragEnd={() => {
         document.body.style.cursor = "default";
-        if (cardRef.current) cardRef.current.style.zIndex = "";
 
         // Let the trailing click event from this gesture pass before
         // re-enabling normal clicks inside the card.
@@ -76,8 +69,9 @@ export const DraggableCardBody = ({
         willChange: "transform",
         ...style,
       }}
+      whileHover={{ scale: 1.02 }}
       className={cn(
-        "relative min-h-96 w-80 select-none overflow-hidden rounded-md bg-neutral-100 p-6 shadow-2xl",
+        "relative min-h-96 w-80 overflow-hidden rounded-md bg-neutral-100 p-6 shadow-2xl",
         className,
       )}
     >
@@ -94,6 +88,6 @@ export const DraggableCardContainer = ({
   children?: React.ReactNode;
 }) => {
   return (
-    <div className={cn("relative", className)}>{children}</div>
+    <div className={cn("[perspective:3000px]", className)}>{children}</div>
   );
 };
