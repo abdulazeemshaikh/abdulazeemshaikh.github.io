@@ -1165,48 +1165,6 @@ export default function App() {
                       Abdul Azeem Shaikh
                     </motion.div>
 
-                    <motion.div variants={itemVariants} className="text-sm text-black/40 mt-1 text-center select-none">
-                      <span 
-                        onMouseEnter={() => setHoveredCategory('software')} 
-                        onMouseLeave={() => setHoveredCategory(null)} 
-                        className="cursor-pointer hover:text-blue-600 transition-colors underline decoration-dotted underline-offset-4"
-                      >
-                        Software
-                      </span>
-                      ,{' '}
-                      <span 
-                        onMouseEnter={() => setHoveredCategory('automata')} 
-                        onMouseLeave={() => setHoveredCategory(null)} 
-                        className="cursor-pointer hover:text-amber-600 transition-colors underline decoration-dotted underline-offset-4"
-                      >
-                        Automata
-                      </span>
-                      ,{' '}
-                      <span 
-                        onMouseEnter={() => setHoveredCategory('creative')} 
-                        onMouseLeave={() => setHoveredCategory(null)} 
-                        className="cursor-pointer hover:text-purple-600 transition-colors underline decoration-dotted underline-offset-4"
-                      >
-                        Creative
-                      </span>
-                      ,{' '}
-                      <span 
-                        onMouseEnter={() => setHoveredCategory('science')} 
-                        onMouseLeave={() => setHoveredCategory(null)} 
-                        className="cursor-pointer hover:text-cyan-600 transition-colors underline decoration-dotted underline-offset-4"
-                      >
-                        Science
-                      </span>
-                      ,{' '}
-                      <span 
-                        onMouseEnter={() => setHoveredCategory('nature')} 
-                        onMouseLeave={() => setHoveredCategory(null)} 
-                        className="cursor-pointer hover:text-emerald-600 transition-colors underline decoration-dotted underline-offset-4"
-                      >
-                        Nature
-                      </span>
-                    </motion.div>
-
                     <motion.div variants={itemVariants} className="mt-3 flex flex-wrap items-center justify-center gap-x-5 gap-y-2">
                       <a
                         href="https://www.instagram.com/abdulazeemshaikhh/"
@@ -1283,128 +1241,44 @@ export default function App() {
                         )}
                       </AnimatePresence>
 
-                      {activeProjects.filter(p => p.id === 'zalt').map((project) => (
-                        <div key={project.id} className="flex flex-col gap-4 order-2 w-full md:w-[460px] md:max-w-[460px]">
-                          <motion.div 
-                            variants={cardVariants}
-                            className={`bg-white p-6 rounded-none text-left relative group min-h-[320px] h-auto w-full transition-all duration-500 ease-in-out overflow-hidden border border-black/5`}
-                          >
-                            {/* Soft Gradient Background */}
-                            <div className={`absolute inset-0 bg-gradient-to-br ${project.color} opacity-40 blur-3xl -z-10`} />
-                            <div className="absolute bottom-0 left-0 right-0 h-1/2 bg-gradient-to-t from-white to-transparent -z-10" />
 
-                            <div className="flex flex-col gap-6 min-h-[272px] relative z-10">
-                              {/* Zalt Info */}
-                              <div className="w-full flex flex-col justify-between shrink-0">
-                                <div className="space-y-4">
-                                  <div className="flex flex-row items-center justify-between gap-3 w-full">
-                                    <div
-                                      className="shrink-0 flex items-center"
-                                      aria-label="Zivai"
+                      {/* Category cards — Software, Automata, Creative, Science, Nature */}
+                      <div key="category-cards" className="flex flex-col gap-4 order-2 w-full md:w-[460px] md:max-w-[460px]">
+                        <motion.div
+                          variants={cardVariants}
+                          className="bg-white p-6 rounded-none text-left relative group min-h-[320px] h-auto w-full transition-all duration-500 ease-in-out overflow-hidden border border-black/5"
+                        >
+                          <div className="flex flex-col gap-6 min-h-[272px] relative z-10">
+                            <div className="w-full flex flex-col justify-between shrink-0">
+                              <div className="space-y-3">
+                                <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 w-full">
+                                  {[
+                                    { id: 'software', label: 'Software', color: 'text-blue-600', icon: '💻' },
+                                    { id: 'automata', label: 'Automata', color: 'text-amber-600', icon: '⚙️' },
+                                    { id: 'creative', label: 'Creative', color: 'text-purple-600', icon: '🎨' },
+                                    { id: 'science', label: 'Science', color: 'text-cyan-600', icon: '🔬' },
+                                    { id: 'nature', label: 'Nature', color: 'text-emerald-600', icon: '🌿' },
+                                  ].map((cat) => (
+                                    <button
+                                      key={cat.id}
+                                      type="button"
+                                      onMouseEnter={() => setHoveredCategory(cat.id)}
+                                      onMouseLeave={() => setHoveredCategory(null)}
+                                      className={`flex flex-col items-center gap-1.5 p-3 rounded-none border border-black/5 hover:bg-black/2 transition-colors ${cat.color}`}
                                     >
-                                      <img
-                                        src="assets/logos/zivai-logo.png"
-                                        alt="Zivai"
-                                        className="h-10 w-auto object-contain"
-                                      />
-                                    </div>
-                                    <LiquidMetalButton 
-                                      label="GET EARLY ACCESS"
-                                      width={150}
-                                      onClick={() => {
-                                        window.open('https://zivai-hq.ai.studio/', '_blank');
-                                      }}
-                                    />
-                                  </div>
-                                  {project.tagline && (
-                                    <h3 className="text-lg font-medium leading-tight text-black/80">
-                                      {project.tagline}
-                                    </h3>
-                                  )}
-
-                                  <div className="overflow-hidden">
-                                    <p className="text-[11px] text-black/50 leading-relaxed font-medium mt-2">
-                                      {project.description}
-                                    </p>
-                                  </div>
-
-                                  {/* Sub-cards inside Zivai card: AKRA, CELESTE, and KLIN */}
-                                  <div className="pt-3 grid grid-cols-1 sm:grid-cols-3 gap-2.5 w-full">
-                                    {/* AKRA Card */}
-                                    <a
-                                      href="https://zivaihq.ai.studio/akra"
-                                      target="_blank"
-                                      rel="noopener noreferrer"
-                                      className="bg-white/40 backdrop-blur-md border border-black/10 p-3 rounded-none relative overflow-hidden text-left flex flex-col justify-between gap-2 shadow-xs hover:bg-white/60 transition-colors"
-                                    >
-                                      <div className="absolute inset-0 bg-gradient-to-br from-purple-500/10 via-pink-500/10 to-transparent opacity-50 blur-xl -z-10" />
-                                      <div className="flex flex-col items-start gap-1.5">
-                                        <img
-                                          src="assets/logos/akra-mark.png"
-                                          alt="AKRA"
-                                          className="w-9 h-9 object-contain shrink-0"
-                                        />
-                                        <span className="text-xs font-bold text-black tracking-tight">
-                                          AKRA
-                                        </span>
-                                      </div>
-                                      <p className="text-[10px] text-black/55 leading-tight">
-                                        The last app & AI you'll ever need
-                                      </p>
-                                    </a>
-
-                                    {/* CELESTE Card */}
-                                    <a
-                                      href="https://zivaihq.ai.studio/celeste"
-                                      target="_blank"
-                                      rel="noopener noreferrer"
-                                      className="bg-white/40 backdrop-blur-md border border-black/10 p-3 rounded-none relative overflow-hidden text-left flex flex-col justify-between gap-2 shadow-xs hover:bg-white/60 transition-colors"
-                                    >
-                                      <div className="absolute inset-0 bg-gradient-to-br from-blue-500/10 via-cyan-500/10 to-transparent opacity-50 blur-xl -z-10" />
-                                      <div className="flex flex-col items-start gap-1.5">
-                                        <img
-                                          src="assets/logos/celeste-mark.png"
-                                          alt="CELESTE"
-                                          className="w-9 h-9 object-contain shrink-0"
-                                        />
-                                        <span className="text-xs font-bold text-black tracking-tight">
-                                          CELESTE
-                                        </span>
-                                      </div>
-                                      <p className="text-[10px] text-black/55 leading-tight">
-                                        A new paradigm of education
-                                      </p>
-                                    </a>
-
-                                    {/* NØVA Card */}
-                                    <a
-                                      href="https://novamaxing.pages.dev/"
-                                      target="_blank"
-                                      rel="noopener noreferrer"
-                                      className="bg-white/40 backdrop-blur-md border border-black/10 p-3 rounded-none relative overflow-hidden text-left flex flex-col justify-between gap-2 shadow-xs hover:bg-white/60 transition-colors"
-                                    >
-                                      <div className="absolute inset-0 bg-gradient-to-br from-neutral-500/10 via-stone-500/10 to-transparent opacity-50 blur-xl -z-10" />
-                                      <div className="flex flex-col items-start gap-1.5">
-                                        <img
-                                          src="assets/logos/nova-mark.png"
-                                          alt="NØVA"
-                                          className="w-9 h-9 object-contain shrink-0 rounded-xs"
-                                        />
-                                        <span className="text-xs font-bold text-black tracking-tight">
-                                          NØVA
-                                        </span>
-                                      </div>
-                                      <p className="text-[10px] text-black/55 leading-tight">
-                                        Go Beyond. Simple digital services & explorations
-                                      </p>
-                                    </a>
-                                  </div>
+                                      <span className="text-[16px]">{cat.icon}</span>
+                                      <span className="text-[11px] font-medium text-black tracking-tight">{cat.label}</span>
+                                    </button>
+                                  ))}
                                 </div>
+                                <p className="text-[11px] text-black/50 leading-relaxed font-medium mt-3">
+                                  {domainDescriptions[hoveredCategory] || 'Hover over a category to see what it covers.'}
+                                </p>
                               </div>
                             </div>
-                          </motion.div>
-                        </div>
-                      ))}
+                          </div>
+                        </motion.div>
+                      </div>
 
                       {/* Advertising space — opens Instagram DM */}
                       <div
