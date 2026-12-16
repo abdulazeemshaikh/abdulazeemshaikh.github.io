@@ -1364,6 +1364,44 @@ export default function App() {
                           </motion.div>
                         </div>
                       ))}
+                      
+                      {/* Category cards — Software, Automata, Creative, Science, Nature */}
+                      <div key="category-cards" className="flex flex-col gap-4 order-2 w-full md:w-[460px] md:max-w-[460px]">
+                        <motion.div
+                          variants={cardVariants}
+                          className="bg-white p-6 rounded-none text-left relative group min-h-[320px] h-auto w-full transition-all duration-500 ease-in-out overflow-hidden border border-black/5"
+                        >
+                          <div className="flex flex-col gap-6 min-h-[272px] relative z-10">
+                            <div className="w-full flex flex-col justify-between shrink-0">
+                              <div className="space-y-3">
+                                <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 w-full">
+                                  {[
+                                    { id: 'software', label: 'Software', color: 'text-blue-600', icon: '💻' },
+                                    { id: 'automata', label: 'Automata', color: 'text-amber-600', icon: '⚙️' },
+                                    { id: 'creative', label: 'Creative', color: 'text-purple-600', icon: '🎨' },
+                                    { id: 'science', label: 'Science', color: 'text-cyan-600', icon: '🔬' },
+                                    { id: 'nature', label: 'Nature', color: 'text-emerald-600', icon: '🌿' },
+                                  ].map((cat) => (
+                                    <button
+                                      key={cat.id}
+                                      type="button"
+                                      onMouseEnter={() => setHoveredCategory(cat.id)}
+                                      onMouseLeave={() => setHoveredCategory(null)}
+                                      className={`flex flex-col items-center gap-1.5 p-3 rounded-none border border-black/5 hover:bg-black/2 transition-colors ${cat.color}`}
+                                    >
+                                      <span className="text-[16px]">{cat.icon}</span>
+                                      <span className="text-[11px] font-medium text-black tracking-tight">{cat.label}</span>
+                                    </button>
+                                  ))}
+                                </div>
+                                <p className="text-[11px] text-black/50 leading-relaxed font-medium mt-3">
+                                  {domainDescriptions[hoveredCategory] || 'Hover over a category to see what it covers.'}
+                                </p>
+                              </div>
+                            </div>
+                          </div>
+                        </motion.div>
+                      </div>
 
                       {/* Advertising space — opens Instagram DM */}
                       <div
