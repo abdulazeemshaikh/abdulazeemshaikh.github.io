@@ -1369,7 +1369,7 @@ export default function App() {
                       <div key="category-cards" className="flex flex-col gap-4 order-2 w-full md:w-[460px] md:max-w-[460px]">
                         <motion.div
                           variants={cardVariants}
-                          className="bg-white p-6 rounded-none text-left relative group min-h-[320px] h-auto w-full transition-all duration-500 ease-in-out overflow-hidden border border-black/5"
+                          className="p-6 rounded-none text-left relative group min-h-[320px] h-auto w-full transition-all duration-500 ease-in-out overflow-hidden border border-black/5"
                         >
                           <div className="flex flex-col gap-6 min-h-[272px] relative z-10">
                             <div className="w-full flex flex-col justify-between shrink-0">
