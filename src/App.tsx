@@ -1179,9 +1179,6 @@ export default function App() {
                           className="bg-white p-6 rounded-none text-left relative group min-h-[320px] h-auto w-full transition-all duration-500 ease-in-out overflow-hidden border border-black/5 flex flex-col justify-between"
                         >
                           <div className="flex flex-col gap-5 relative z-10">
-                            <h3 className="text-xs font-semibold tracking-wider text-black/40 uppercase">
-                              Contact & Socials
-                            </h3>
                             <div className="flex flex-col gap-3.5 w-full">
                               <a
                                 href="https://www.instagram.com/abdulazeemshaikhh/"
