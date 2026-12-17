@@ -1221,27 +1221,6 @@ export default function App() {
                       variants={containerVariants}
                       className="mt-4 flex flex-wrap justify-center gap-1 sm:gap-4 w-full min-w-0 pb-8"
                     >
-                      {/* Hover-revealed Domain Description Card — placed above the two cards */}
-                      <AnimatePresence>
-                        {hoveredCategory && domainDescriptions[hoveredCategory] && (
-                          <motion.div
-                            key="hovered-domain-card"
-                            initial={{ opacity: 0, height: 0, y: -8 }}
-                            animate={{ opacity: 1, height: 'auto', y: 0 }}
-                            exit={{ opacity: 0, height: 0, y: -8 }}
-                            transition={{ duration: 0.22, ease: 'easeOut' }}
-                            className="w-full max-w-[936px] overflow-hidden order-1"
-                          >
-                            <div className="w-full bg-white border border-black/5 p-6 rounded-none text-center flex items-center justify-center min-h-[72px]">
-                              <p className="text-[13px] md:text-sm font-medium text-black/80 tracking-tight leading-relaxed select-none">
-                                {domainDescriptions[hoveredCategory]}
-                              </p>
-                            </div>
-                          </motion.div>
-                        )}
-                      </AnimatePresence>
-
-
                       {activeProjects.filter(p => p.id === 'zalt').map((project) => (
                         <div key={project.id} className="flex flex-col gap-4 order-2 w-full md:w-[460px] md:max-w-[460px]">
                           <motion.div 
@@ -1394,9 +1373,6 @@ export default function App() {
                                     </button>
                                   ))}
                                 </div>
-                                <p className="text-[11px] text-black/50 leading-relaxed font-medium mt-3">
-                                  {domainDescriptions[hoveredCategory] || 'Hover over a category to see what it covers.'}
-                                </p>
                               </div>
                             </div>
                           </div>
