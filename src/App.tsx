@@ -1166,61 +1166,58 @@ export default function App() {
                     </motion.div>
 
                     <motion.div variants={itemVariants} className="mt-3 flex flex-wrap items-center justify-center gap-x-5 gap-y-2">
-                      <a
-                        href="https://www.instagram.com/abdulazeemshaikhh/"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1.5 text-[11px] font-medium text-black/50"
-                      >
-                        <Instagram size={14} strokeWidth={1.5} className="shrink-0" />
-                        <span className="underline underline-offset-4">@abdulazeemshaikhh</span>
-                      </a>
-                      <a
-                        href="https://www.instagram.com/zivaihq/"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1.5 text-[11px] font-medium text-black/50"
-                      >
-                        <Instagram size={14} strokeWidth={1.5} className="shrink-0" />
-                        <span className="underline underline-offset-4">@zivaihq</span>
-                      </a>
-                      <a
-                        href="https://x.com/abdulazeem_s"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1.5 text-[11px] font-medium text-black/50"
-                      >
-                        <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" className="shrink-0"><path d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z"/></svg>
-                        <span className="underline underline-offset-4">@abdulazeem_s</span>
-                      </a>
-                      <button
-                        type="button"
-                        onClick={handleCopyEmail}
-                        className="inline-flex items-center gap-1.5 text-[11px] font-medium text-black/50 cursor-pointer"
-                      >
-                        <Mail size={14} strokeWidth={1.5} className="shrink-0" />
-                        <span className="underline underline-offset-4">abdulazeemshaikhbusiness@gmail.com</span>
-                        <AnimatePresence>
-                          {copied && (
-                            <motion.span
-                              key="check"
-                              initial={{ opacity: 0, scale: 0.5 }}
-                              animate={{ opacity: 1, scale: 1 }}
-                              exit={{ opacity: 0, scale: 0.5 }}
-                              transition={{ duration: 0.15 }}
-                              className="inline-flex ml-0.5 text-green-600"
-                            >
-                              <Check size={14} strokeWidth={2} />
-                            </motion.span>
-                          )}
-                        </AnimatePresence>
-                      </button>
                     </motion.div>
                     
                     <motion.div 
                       variants={containerVariants}
                       className="mt-4 flex flex-wrap justify-center gap-1 sm:gap-4 w-full min-w-0 pb-8"
                     >
+                      {/* Contact Links Card — new card with all contact links */}
+                      <div key="contact-links" className="flex flex-col gap-4 order-2 w-full md:w-[460px] md:max-w-[460px]">
+                        <motion.div
+                          variants={cardVariants}
+                          className="bg-white p-6 rounded-none text-left relative group min-h-[320px] h-auto w-full transition-all duration-500 ease-in-out overflow-hidden border border-black/5"
+                        >
+                          <div className="flex flex-col gap-6 min-h-[272px] relative z-10">
+                            <div className="w-full flex flex-col justify-between shrink-0">
+                              <div className="space-y-3">
+                                <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 w-full">
+                                  {[
+                                    { id: 'abdulazeemshaikhh', label: '@abdulazeemshaikhh', color: 'text-blue-600', icon: '📸', url: 'https://www.instagram.com/abdulazeemshaikhh/' },
+                                    { id: 'zivaihq', label: '@zivaihq', color: 'text-amber-600', icon: '⚡', url: 'https://www.instagram.com/zivaihq/' },
+                                    { id: 'abdulazeem_s', label: '@abdulazeem_s', color: 'text-purple-600', icon: '🐦', url: 'https://x.com/abdulazeem_s' },
+                                    { id: 'abdulazeemshaikhbusiness', label: 'Email', color: 'text-gray-600', icon: '✉️', onClick: handleCopyEmail },
+                                  ].map((cat) => (
+                                    cat.onClick ? (
+                                      <button
+                                        key={cat.id}
+                                        type="button"
+                                        onClick={cat.onClick}
+                                        className={`flex flex-col items-center gap-1.5 p-3 rounded-none border border-black/5 hover:bg-black/2 transition-colors ${cat.color}`}
+                                      >
+                                        <span className="text-[16px]">{cat.icon}</span>
+                                        <span className="text-[11px] font-medium text-black tracking-tight">{cat.label}</span>
+                                      </button>
+                                    ) : (
+                                      <a
+                                        key={cat.id}
+                                        href={cat.url}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        className={`flex flex-col items-center gap-1.5 p-3 rounded-none border border-black/5 hover:bg-black/2 transition-colors ${cat.color}`}
+                                      >
+                                        <span className="text-[16px]">{cat.icon}</span>
+                                        <span className="text-[11px] font-medium text-black tracking-tight">{cat.label}</span>
+                                      </a>
+                                    )
+                                  ))}
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                        </motion.div>
+                      </div>
+
                       {activeProjects.filter(p => p.id === 'zalt').map((project) => (
                         <div key={project.id} className="flex flex-col gap-4 order-2 w-full md:w-[460px] md:max-w-[460px]">
                           <motion.div 
@@ -1373,6 +1370,20 @@ export default function App() {
                                     </button>
                                   ))}
                                 </div>
+                                <AnimatePresence mode="wait">
+                                  {hoveredCategory && domainDescriptions[hoveredCategory] && (
+                                    <motion.p
+                                      key={hoveredCategory}
+                                      initial={{ opacity: 0, y: 4 }}
+                                      animate={{ opacity: 1, y: 0 }}
+                                      exit={{ opacity: 0, y: 4 }}
+                                      transition={{ duration: 0.15 }}
+                                      className="text-[11px] text-black/50 leading-relaxed font-medium mt-3"
+                                    >
+                                      {domainDescriptions[hoveredCategory]}
+                                    </motion.p>
+                                  )}
+                                </AnimatePresence>
                               </div>
                             </div>
                           </div>
