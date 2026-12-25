@@ -1,9 +1,9 @@
-/* Certificates photo mosaic — continuous downward infinite scroll. */
+/* Certificates photo mosaic — continuous downward infinite scroll.
+   Tiles keep each certificate's natural aspect ratio; no caption overlay. */
 
 .PhotosCarouselMenu-module--container--dc273 {
   --pm-gap: 10px;
   --pm-cols: 4;
-  --pm-cell: 200px;
   position: relative;
   width: 100%;
   height: clamp(540px, 74vh, 840px);
@@ -11,20 +11,31 @@
   isolation: isolate;
 }
 
-.pm-track {
+.pm-columns {
+  display: grid;
+  grid-template-columns: repeat(var(--pm-cols), minmax(0, 1fr));
+  gap: var(--pm-gap);
+  height: 100%;
+}
+
+.pm-col {
+  position: relative;
+  height: 100%;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.pm-col-track {
   display: flex;
   flex-direction: column;
   gap: var(--pm-gap);
   will-change: transform;
 }
 
-.pm-grid {
-  display: grid;
-  grid-template-columns: repeat(var(--pm-cols), minmax(0, 1fr));
-  grid-auto-rows: var(--pm-cell);
-  grid-auto-flow: dense;
+.pm-col-copy {
+  display: flex;
+  flex-direction: column;
   gap: var(--pm-gap);
-  width: 100%;
   flex: 0 0 auto;
 }
 
@@ -32,9 +43,6 @@
   position: relative;
   display: block;
   width: 100%;
-  height: 100%;
-  min-width: 0;
-  min-height: 0;
   margin: 0;
   padding: 0;
   border: 0;
@@ -45,22 +53,10 @@
   -webkit-tap-highlight-color: transparent;
 }
 
-.PhotosCarouselMenu-module--photo--61209.pm-wide {
-  grid-column: span 2;
-}
-
-.PhotosCarouselMenu-module--photo--61209.pm-tall {
-  grid-row: span 2;
-}
-
 .PhotosCarouselMenu-module--photo--61209 img {
-  position: absolute;
-  inset: 0;
   display: block;
   width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: center;
+  height: auto;
   transition: transform 0.55s cubic-bezier(0.2, 0.7, 0.2, 1);
   user-select: none;
   -webkit-user-drag: none;
@@ -68,75 +64,29 @@
 
 .PhotosCarouselMenu-module--photo--61209:hover img,
 .PhotosCarouselMenu-module--photo--61209:focus-visible img {
-  transform: scale(1.035);
+  transform: scale(1.025);
 }
 
 .PhotosCarouselMenu-module--photo--61209:focus-visible {
   outline: 2px solid #111;
   outline-offset: 2px;
-  z-index: 2;
-}
-
-.PhotosCarouselMenu-module--meta--6f42c {
-  position: absolute;
-  inset: auto 0 0 0;
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 10px;
-  padding: 28px 12px 10px;
-  color: #f4c430;
-  background: linear-gradient(
-    to top,
-    rgba(0, 0, 0, 0.68) 0%,
-    rgba(0, 0, 0, 0.3) 55%,
-    rgba(0, 0, 0, 0) 100%
-  );
-  pointer-events: none;
-  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.72);
-}
-
-.PhotosCarouselMenu-module--meta--6f42c > div:first-child {
-  flex: 1 1 auto;
-}
-
-.PhotosCarouselMenu-module--meta--6f42c > div:first-child {
-  min-width: 0;
-  font-size: 12px;
-  line-height: 1.3;
-  letter-spacing: 0.01em;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.PhotosCarouselMenu-module--meta--6f42c > div:last-child {
-  flex: 0 0 auto;
-  max-width: 46%;
-  font-size: 12px;
-  line-height: 1.3;
-  letter-spacing: 0.01em;
-  text-align: right;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-@media (max-width: 640px) {
-  .PhotosCarouselMenu-module--meta--6f42c {
-    padding: 22px 9px 8px;
-  }
-  .PhotosCarouselMenu-module--meta--6f42c > div:first-child,
-  .PhotosCarouselMenu-module--meta--6f42c > div:last-child {
-    font-size: 10px;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .PhotosCarouselMenu-module--container--dc273 {
     overflow-y: auto;
   }
-  .pm-clone {
+  .pm-columns {
+    height: auto;
+  }
+  .pm-col {
+    height: auto;
+    overflow: visible;
+  }
+  .pm-col-track {
+    transform: none !important;
+  }
+  .pm-col-copy[aria-hidden='true'] {
     display: none;
   }
   .PhotosCarouselMenu-module--photo--61209 img {

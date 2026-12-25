@@ -6,30 +6,16 @@ import './CertificatesCarousel.css';
 
 const PHOTO_CLASS = 'PhotosCarouselMenu-module--photo--61209';
 const LANDSCAPE_CLASS = 'PhotosCarouselMenu-module--landscape--05e81';
-const META_CLASS = 'PhotosCarouselMenu-module--meta--6f42c';
 
 const GAP = 10;
-// 72 cells = 9 full 8-item pattern blocks (desktop) and 18 full 4-item blocks
-// (mobile), so each copy of the grid ends on a complete row and the loop is seamless.
+// 72 cells split evenly across 4 columns (18 each) or 2 columns (36 each).
 const LOOP_CELLS = 72;
-
-type TileSize = 'normal' | 'wide' | 'tall';
-
-const sizeFor = (index: number, cols: number): TileSize => {
-  if (cols <= 2) {
-    const m = index % 4;
-    return m === 0 || m === 1 ? 'wide' : 'normal';
-  }
-  const m = index % 8;
-  if (m === 3) return 'tall';
-  if (m === 0 || m === 4 || m === 7) return 'wide';
-  return 'normal';
-};
+const SPEED = 32; // px per second
 
 export const CertificatesCarousel: React.FC = () => {
   const viewportRef = useRef<HTMLDivElement>(null);
-  const trackRef = useRef<HTMLDivElement>(null);
-  const firstGridRef = useRef<HTMLDivElement>(null);
+  const trackRefs = useRef<Array<HTMLDivElement | null>>([]);
+  const firstCopyRefs = useRef<Array<HTMLDivElement | null>>([]);
 
   const [cols, setCols] = useState(4);
   const [paused, setPaused] = useState(false);
@@ -39,7 +25,7 @@ export const CertificatesCarousel: React.FC = () => {
   const pausedRef = useRef(false);
   pausedRef.current = paused || activeIndex !== null;
 
-  // Measure the viewport so every grid row is exactly one column wide.
+  // Measure the viewport so every column is exactly one column wide.
   useEffect(() => {
     const el = viewportRef.current;
     if (!el) return;
@@ -47,9 +33,7 @@ export const CertificatesCarousel: React.FC = () => {
     const apply = (width: number) => {
       if (width <= 0) return;
       const nextCols = width < 560 ? 2 : 4;
-      const cell = (width - GAP * (nextCols - 1)) / nextCols;
       el.style.setProperty('--pm-cols', String(nextCols));
-      el.style.setProperty('--pm-cell', `${cell}px`);
       setCols((prev) => (prev === nextCols ? prev : nextCols));
     };
 
@@ -67,50 +51,86 @@ export const CertificatesCarousel: React.FC = () => {
         const certificateIndex = i % CERTIFICATES.length;
         return {
           key: `${i}-${CERTIFICATES[certificateIndex].id}`,
+          order: i,
           certificateIndex,
           certificate: CERTIFICATES[certificateIndex],
-          size: sizeFor(i, cols),
         };
       }),
-    [cols]
+    []
   );
 
-  // Continuous downward scroll: translate the two stacked copies and wrap.
+  const columns = useMemo(
+    () =>
+      Array.from({ length: cols }, (_, column) =>
+        cells.filter((_, index) => index % cols === column)
+      ),
+    [cells, cols]
+  );
+
+  // Continuous downward scroll: each column loops its own duplicated stack.
   useEffect(() => {
-    const track = trackRef.current;
-    const firstGrid = firstGridRef.current;
-    if (!track || !firstGrid) return;
+    const tracks = trackRefs.current;
+    const copies = firstCopyRefs.current;
 
     const reduceMotion =
       typeof window.matchMedia === 'function' &&
       window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     if (reduceMotion) {
-      track.style.transform = 'none';
+      tracks.forEach((track) => {
+        if (track) track.style.transform = 'none';
+      });
       return;
+    }
+
+    const distances = new Array<number>(cols).fill(0);
+    const offsets = new Array<number>(cols).fill(0);
+
+    const measure = (index: number, height: number) => {
+      distances[index] = height + GAP;
+    };
+
+    const observer = new ResizeObserver((entries) => {
+      for (const entry of entries) {
+        const index = copies.indexOf(entry.target as HTMLDivElement);
+        if (index >= 0 && index < cols) measure(index, entry.contentRect.height);
+      }
+    });
+
+    for (let c = 0; c < cols; c++) {
+      const copy = copies[c];
+      if (copy) {
+        measure(c, copy.getBoundingClientRect().height);
+        observer.observe(copy);
+      }
     }
 
     let raf = 0;
     let last = performance.now();
-    let offset = 0;
-    const SPEED = 32; // px per second
 
     const tick = (now: number) => {
       const dt = Math.min(now - last, 64);
       last = now;
-      const distance = firstGrid.offsetHeight + GAP;
 
-      if (!pausedRef.current && !document.hidden && distance > 0) {
-        offset = (offset + (SPEED * dt) / 1000) % distance;
-        track.style.transform = `translate3d(0, ${-offset.toFixed(2)}px, 0)`;
+      if (!pausedRef.current && !document.hidden) {
+        for (let c = 0; c < cols; c++) {
+          const track = tracks[c];
+          const distance = distances[c];
+          if (!track || distance <= 0) continue;
+          offsets[c] = (offsets[c] + (SPEED * dt) / 1000) % distance;
+          track.style.transform = `translate3d(0, ${-offsets[c].toFixed(2)}px, 0)`;
+        }
       }
 
       raf = requestAnimationFrame(tick);
     };
 
     raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
-  }, []);
+    return () => {
+      cancelAnimationFrame(raf);
+      observer.disconnect();
+    };
+  }, [cols]);
 
   useEffect(() => {
     if (activeIndex === null) return;
@@ -145,51 +165,6 @@ export const CertificatesCarousel: React.FC = () => {
     );
   };
 
-  const renderGrid = (copy: 0 | 1) => (
-    <div
-      key={copy}
-      ref={copy === 0 ? firstGridRef : undefined}
-      className={`pm-grid${copy === 1 ? ' pm-clone' : ''}`}
-      aria-hidden={copy === 1 ? true : undefined}
-    >
-      {cells.map(({ key, certificate, certificateIndex, size }, index) => {
-        const landscape = landscapeIds[certificate.id] ?? true;
-        return (
-          <button
-            key={`${copy}-${key}`}
-            type="button"
-            tabIndex={copy === 1 ? -1 : undefined}
-            onClick={() => setActiveIndex(certificateIndex)}
-            aria-label={`View ${certificate.title} certificate`}
-            className={[
-              PHOTO_CLASS,
-              landscape ? LANDSCAPE_CLASS : '',
-              size === 'wide' ? 'pm-wide' : '',
-              size === 'tall' ? 'pm-tall' : '',
-            ]
-              .filter(Boolean)
-              .join(' ')}
-          >
-            <img
-              alt={certificate.title}
-              loading={copy === 0 && index < 10 ? 'eager' : 'lazy'}
-              src={certificate.preview}
-              draggable={false}
-              onLoad={(e) => {
-                const img = e.currentTarget;
-                handleImageLoad(certificate.id, img.naturalWidth, img.naturalHeight);
-              }}
-            />
-            <div className={META_CLASS}>
-              <div>{certificate.title}</div>
-              <div>{certificate.issuer.split('|')[0].trim()}</div>
-            </div>
-          </button>
-        );
-      })}
-    </div>
-  );
-
   return (
     <section className="w-full max-w-[976px] mt-12 order-5 sm:order-5 min-w-0">
       {/* Header */}
@@ -199,7 +174,7 @@ export const CertificatesCarousel: React.FC = () => {
         </h2>
       </div>
 
-      {/* Infinite downward photo grid */}
+      {/* Infinite downward photo mosaic — natural image proportions */}
       <div
         ref={viewportRef}
         className="PhotosCarouselMenu-module--container--dc273"
@@ -211,9 +186,63 @@ export const CertificatesCarousel: React.FC = () => {
         onFocusCapture={() => setPaused(true)}
         onBlurCapture={() => setPaused(false)}
       >
-        <div ref={trackRef} className="pm-track">
-          {renderGrid(0)}
-          {renderGrid(1)}
+        <div className="pm-columns">
+          {columns.map((column, columnIndex) => (
+            <div key={columnIndex} className="pm-col">
+              <div
+                ref={(el) => {
+                  trackRefs.current[columnIndex] = el;
+                }}
+                className="pm-col-track"
+              >
+                {([0, 1] as const).map((copy) => (
+                  <div
+                    key={copy}
+                    ref={
+                      copy === 0
+                        ? (el) => {
+                            firstCopyRefs.current[columnIndex] = el;
+                          }
+                        : undefined
+                    }
+                    className="pm-col-copy"
+                    aria-hidden={copy === 1 ? true : undefined}
+                  >
+                    {column.map(({ key, order, certificate, certificateIndex }) => {
+                      const landscape = landscapeIds[certificate.id] ?? true;
+                      return (
+                        <button
+                          key={`${copy}-${key}`}
+                          type="button"
+                          tabIndex={copy === 1 ? -1 : undefined}
+                          onClick={() => setActiveIndex(certificateIndex)}
+                          aria-label={`View ${certificate.title} certificate`}
+                          className={
+                            landscape ? `${PHOTO_CLASS} ${LANDSCAPE_CLASS}` : PHOTO_CLASS
+                          }
+                        >
+                          <img
+                            alt={certificate.title}
+                            loading={copy === 0 && order < 10 ? 'eager' : 'lazy'}
+                            src={certificate.preview}
+                            draggable={false}
+                            onLoad={(e) => {
+                              const img = e.currentTarget;
+                              handleImageLoad(
+                                certificate.id,
+                                img.naturalWidth,
+                                img.naturalHeight
+                              );
+                            }}
+                          />
+                        </button>
+                      );
+                    })}
+                  </div>
+                ))}
+              </div>
+            </div>
+          ))}
         </div>
       </div>
 
@@ -243,7 +272,10 @@ export const CertificatesCarousel: React.FC = () => {
                   onClick={(e) => {
                     e.stopPropagation();
                     setActiveIndex(
-                      (i) => (i === null ? null : (i - 1 + CERTIFICATES.length) % CERTIFICATES.length)
+                      (i) =>
+                        i === null
+                          ? null
+                          : (i - 1 + CERTIFICATES.length) % CERTIFICATES.length
                     );
                   }}
                   aria-label="Previous certificate"
