@@ -27,14 +27,8 @@
   display: block;
   width: 100%;
   height: auto;
-  transition: transform 0.45s cubic-bezier(0.2, 0.7, 0.2, 1), box-shadow 0.3s ease;
   user-select: none;
   -webkit-user-drag: none;
-}
-
-.PhotosCarouselMenu-module--photo--61209:hover img,
-.PhotosCarouselMenu-module--photo--61209:focus-visible img {
-  transform: scale(1.02);
 }
 
 .PhotosCarouselMenu-module--photo--61209:hover,
@@ -55,11 +49,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .PhotosCarouselMenu-module--photo--61209 img {
-    transition: none;
-  }
-  .PhotosCarouselMenu-module--photo--61209:hover img,
-  .PhotosCarouselMenu-module--photo--61209:focus-visible img {
-    transform: none;
+  .PhotosCarouselMenu-module--photo--61209 {
+    box-shadow: none;
   }
 }
