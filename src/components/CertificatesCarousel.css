@@ -1,42 +1,12 @@
-/* Certificates photo mosaic — continuous downward infinite scroll.
-   Tiles keep each certificate's natural aspect ratio; no caption overlay. */
+/* Certificates grid — static, all items shown at natural aspect ratio.
+   Manual page scroll only; max three certificates per row. */
 
 .PhotosCarouselMenu-module--container--dc273 {
-  --pm-gap: 10px;
-  --pm-cols: 4;
-  position: relative;
-  width: 100%;
-  height: clamp(540px, 74vh, 840px);
-  overflow: hidden;
-  isolation: isolate;
-}
-
-.pm-columns {
   display: grid;
-  grid-template-columns: repeat(var(--pm-cols), minmax(0, 1fr));
-  gap: var(--pm-gap);
-  height: 100%;
-}
-
-.pm-col {
-  position: relative;
-  height: 100%;
-  min-width: 0;
-  overflow: hidden;
-}
-
-.pm-col-track {
-  display: flex;
-  flex-direction: column;
-  gap: var(--pm-gap);
-  will-change: transform;
-}
-
-.pm-col-copy {
-  display: flex;
-  flex-direction: column;
-  gap: var(--pm-gap);
-  flex: 0 0 auto;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  width: 100%;
+  align-items: start;
 }
 
 .PhotosCarouselMenu-module--photo--61209 {
@@ -46,7 +16,7 @@
   margin: 0;
   padding: 0;
   border: 0;
-  background: #111;
+  background: #fff;
   overflow: hidden;
   cursor: zoom-in;
   text-align: left;
@@ -57,14 +27,19 @@
   display: block;
   width: 100%;
   height: auto;
-  transition: transform 0.55s cubic-bezier(0.2, 0.7, 0.2, 1);
+  transition: transform 0.45s cubic-bezier(0.2, 0.7, 0.2, 1), box-shadow 0.3s ease;
   user-select: none;
   -webkit-user-drag: none;
 }
 
 .PhotosCarouselMenu-module--photo--61209:hover img,
 .PhotosCarouselMenu-module--photo--61209:focus-visible img {
-  transform: scale(1.025);
+  transform: scale(1.02);
+}
+
+.PhotosCarouselMenu-module--photo--61209:hover,
+.PhotosCarouselMenu-module--photo--61209:focus-visible {
+  box-shadow: 0 10px 26px -14px rgba(0, 0, 0, 0.35);
 }
 
 .PhotosCarouselMenu-module--photo--61209:focus-visible {
@@ -72,23 +47,14 @@
   outline-offset: 2px;
 }
 
-@media (prefers-reduced-motion: reduce) {
+@media (max-width: 640px) {
   .PhotosCarouselMenu-module--container--dc273 {
-    overflow-y: auto;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
   }
-  .pm-columns {
-    height: auto;
-  }
-  .pm-col {
-    height: auto;
-    overflow: visible;
-  }
-  .pm-col-track {
-    transform: none !important;
-  }
-  .pm-col-copy[aria-hidden='true'] {
-    display: none;
-  }
+}
+
+@media (prefers-reduced-motion: reduce) {
   .PhotosCarouselMenu-module--photo--61209 img {
     transition: none;
   }
