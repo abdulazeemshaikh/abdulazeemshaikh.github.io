@@ -1,13 +1,19 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { ChevronLeft, ChevronRight, X, Award } from 'lucide-react';
+import { ChevronLeft, ChevronRight, X } from 'lucide-react';
 import { CERTIFICATES } from '../data/certificates';
+import './CertificatesCarousel.css';
+
+const PHOTO_CLASS = 'PhotosCarouselMenu-module--photo--61209';
+const LANDSCAPE_CLASS = 'PhotosCarouselMenu-module--landscape--05e81';
+const META_CLASS = 'PhotosCarouselMenu-module--meta--6f42c';
 
 export const CertificatesCarousel: React.FC = () => {
   const scrollerRef = useRef<HTMLDivElement>(null);
   const [canScrollLeft, setCanScrollLeft] = useState(false);
   const [canScrollRight, setCanScrollRight] = useState(true);
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
+  const [landscapeIds, setLandscapeIds] = useState<Record<string, boolean>>({});
 
   const updateArrows = useCallback(() => {
     const el = scrollerRef.current;
@@ -31,8 +37,8 @@ export const CertificatesCarousel: React.FC = () => {
   const scrollCarousel = (direction: -1 | 1) => {
     const el = scrollerRef.current;
     if (!el) return;
-    const card = el.querySelector<HTMLElement>('[data-cert-card]');
-    const amount = card ? card.offsetWidth + 16 : el.clientWidth * 0.8;
+    const item = el.querySelector<HTMLElement>('[data-cert-photo]');
+    const amount = item ? item.offsetWidth + 14 : el.clientWidth * 0.8;
     el.scrollBy({ left: direction * amount, behavior: 'smooth' });
   };
 
@@ -63,11 +69,12 @@ export const CertificatesCarousel: React.FC = () => {
   const activeCertificate = activeIndex === null ? null : CERTIFICATES[activeIndex];
 
   return (
-    <section className="w-full max-w-[976px] order-3 sm:order-3 min-w-0">
+    <section className="w-full max-w-[976px] mt-12 order-5 sm:order-5 min-w-0">
       {/* Header */}
       <div className="flex items-center gap-2.5 w-full mb-4">
-        <Award size={16} strokeWidth={1.8} className="shrink-0 text-black/60" aria-hidden="true" />
-        <h2 className="text-sm font-bold tracking-tight text-black">Certificates ({CERTIFICATES.length})</h2>
+        <h2 className="text-sm font-bold tracking-tight text-black">
+          Certificates ({CERTIFICATES.length})
+        </h2>
 
         <div className="flex items-center gap-1.5 shrink-0">
           <button
@@ -91,30 +98,44 @@ export const CertificatesCarousel: React.FC = () => {
         </div>
       </div>
 
-      {/* Horizontal snap carousel — extends to the right edge of the viewport */}
+      {/* Photos carousel menu */}
       <div
         ref={scrollerRef}
-        className="no-scrollbar flex gap-4 overflow-x-auto scroll-smooth pb-1 w-[calc(100%_+_(100vw_-_100%))] ml-[calc((100%_-_100vw)/2)] pl-[calc((100vw_-_100%)/2)] pr-[calc((100vw_-_100%)/2)]"
+        className="PhotosCarouselMenu-module--container--dc273"
       >
-        {CERTIFICATES.map((certificate, index) => (
-          <button
-            key={certificate.id}
-            data-cert-card
-            type="button"
-            onClick={() => setActiveIndex(index)}
-            className="shrink-0 w-[210px] sm:w-[240px] text-left cursor-pointer p-0 bg-transparent border-0"
-            aria-label={`View ${certificate.title} certificate`}
-          >
-            <div className="relative aspect-[1.414/1] overflow-hidden bg-white border border-black/5">
+        {CERTIFICATES.map((certificate, index) => {
+          const isLandscape = landscapeIds[certificate.id] ?? true;
+          return (
+            <button
+              key={certificate.id}
+              data-cert-photo
+              type="button"
+              onClick={() => setActiveIndex(index)}
+              aria-label={`View ${certificate.title} certificate`}
+              className={isLandscape ? `${PHOTO_CLASS} ${LANDSCAPE_CLASS}` : PHOTO_CLASS}
+            >
               <img
+                alt={certificate.title}
+                loading={index < 10 ? 'eager' : 'lazy'}
                 src={certificate.preview}
-                alt={`${certificate.title} certificate`}
-                loading="lazy"
-                className="w-full h-full object-contain select-none"
+                draggable={false}
+                onLoad={(e) => {
+                  const img = e.currentTarget;
+                  const landscape = img.naturalWidth > img.naturalHeight;
+                  setLandscapeIds((prev) =>
+                    prev[certificate.id] === landscape
+                      ? prev
+                      : { ...prev, [certificate.id]: landscape }
+                  );
+                }}
               />
-            </div>
-          </button>
-        ))}
+              <div className={META_CLASS}>
+                <div>{certificate.title}</div>
+                <div>{certificate.issuer}</div>
+              </div>
+            </button>
+          );
+        })}
       </div>
 
       {/* Large image pop-up */}
@@ -172,13 +193,21 @@ export const CertificatesCarousel: React.FC = () => {
               exit={{ scale: 0.92, opacity: 0 }}
               transition={{ type: 'spring', damping: 25, stiffness: 220 }}
               onClick={(e) => e.stopPropagation()}
-              className="w-[92vw] sm:w-[86vw] max-w-[900px] aspect-[1.414/1] bg-white rounded-lg shadow-2xl border border-black/10 overflow-hidden flex items-center justify-center select-none"
+              className="w-[92vw] sm:w-[86vw] max-w-[900px] bg-white rounded-lg shadow-2xl border border-black/10 overflow-hidden flex flex-col cursor-default select-none"
             >
-              <img
-                src={activeCertificate.preview}
-                alt={`${activeCertificate.title} certificate`}
-                className="w-full h-full object-contain pointer-events-none"
-              />
+              <div className="aspect-[1.414/1] flex items-center justify-center overflow-hidden">
+                <img
+                  src={activeCertificate.preview}
+                  alt={`${activeCertificate.title} certificate`}
+                  className="w-full h-full object-contain pointer-events-none"
+                />
+              </div>
+              <div className="flex items-baseline justify-between gap-4 px-5 py-3 border-t border-black/10">
+                <span className="text-sm text-black truncate">{activeCertificate.title}</span>
+                <span className="text-[11px] uppercase tracking-[0.12em] text-black/50 shrink-0">
+                  {activeCertificate.issuer}
+                </span>
+              </div>
             </motion.div>
           </motion.div>
         )}

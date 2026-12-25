@@ -7,10 +7,10 @@ import { LiquidMetalButton } from './components/LiquidMetalButton';
 import { UnicornBackground } from './components/UnicornBackground';
 import { SplineBackground } from './components/SplineBackground';
 import { GlossCluster } from './components/ui/gloss-cluster';
-import CardDeckCarousel from './components/ui/card-deck-carousel';
+import CertificatesCarousel from './components/CertificatesCarousel';
 import { DraggableCardBody, DraggableCardContainer } from './components/ui/draggable-card';
 import { CurvedLensCarousel } from './components/ui/3d-curved-carousel';
-import { CERTIFICATES } from './data/certificates';
+import { ArticleContent, TWO_TRADE_DEALS_ARTICLE } from './data/articles';
 // ...
 
 // Stable per-person/device ID used for unique visitor and view counting.
@@ -49,6 +49,7 @@ export default function App() {
   const [showForm, setShowForm] = useState<boolean>(false);
   const [isSubmitted, setIsSubmitted] = useState<boolean>(false);
   const [copied, setCopied] = useState<boolean>(false);
+  const [readingArticleId, setReadingArticleId] = useState<string | null>(null);
 
   const [investFormName, setInvestFormName] = useState<string>('');
   const [investFormContact, setInvestFormContact] = useState<string>('');
@@ -77,6 +78,7 @@ export default function App() {
     location?: string;
     flag?: string;
     images?: string[];
+    article?: ArticleContent;
   }
 
   const mediaItems: MediaItemData[] = [
@@ -132,7 +134,21 @@ export default function App() {
       location: 'Ghana, Accra',
       flag: '🇬🇭',
     },
+    {
+      id: 'two-trade-deals-bengaluru',
+      src: '',
+      alt: 'Two trade deals, one Bengaluru test',
+      date: 'Dec 25, 2026',
+      location: 'Bengaluru, India',
+      flag: '🇮🇳',
+      article: TWO_TRADE_DEALS_ARTICLE,
+    },
   ];
+
+  const readingArticle = readingArticleId
+    ? mediaItems.find((item) => item.id === readingArticleId) ?? null
+    : null;
+  const imagePosts = mediaItems.filter((item) => !item.article);
 
   // Scattered resting positions for the draggable post cards (stacked vertically on mobile).
   const postCardLayout = [
@@ -141,6 +157,7 @@ export default function App() {
     'lg:left-[38%] lg:top-0 lg:-rotate-[3deg]',
     'lg:left-[56%] lg:top-[190px] lg:rotate-[6deg]',
     'lg:left-[73%] lg:top-[70px] lg:-rotate-[6deg]',
+    'lg:left-[73%] lg:top-[420px] lg:-rotate-[4deg]',
   ];
 
   const [likedPosts, setLikedPosts] = useState<Record<string, boolean>>(() => {
@@ -624,6 +641,21 @@ export default function App() {
     return () => window.removeEventListener('mousemove', handleMouseMove);
   }, [mouseX, mouseY]);
 
+  // Close the article reader on Escape and lock background scroll while it is open.
+  useEffect(() => {
+    if (!readingArticleId) return;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setReadingArticleId(null);
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [readingArticleId]);
+
   const projects = [
     {
       id: 'zalt',
@@ -791,7 +823,30 @@ export default function App() {
 
     return (
       <>
-                              {/* Media Image with Double-Tap to Like (Adaptive natural aspect ratio, no container constraints) */}
+                              {item.article ? (
+                                <button
+                                  type="button"
+                                  onClick={() => setReadingArticleId(item.id)}
+                                  aria-label={`Read article: ${item.article.title}`}
+                                  className="group/article flex w-full flex-col text-left cursor-pointer select-none pb-1"
+                                >
+                                  <div className="flex items-center justify-between gap-2 border-b border-black/10 pb-2">
+                                    <span className="text-[9px] uppercase tracking-[0.16em] text-black/45">Article</span>
+                                    <span className="text-[9px] text-black/35 tabular-nums">{item.article.readTime}</span>
+                                  </div>
+                                  <h3 className="mt-3 font-serif text-[27px] leading-[1.04] tracking-tight text-black">
+                                    {item.article.title}
+                                  </h3>
+                                  <p className="mt-2.5 text-[11px] leading-relaxed text-black/55">
+                                    {item.article.deck}
+                                  </p>
+                                  <span className="mt-4 inline-flex items-center gap-1.5 text-[10px] uppercase tracking-[0.14em] text-black/80 group-hover/article:text-black transition-colors">
+                                    Read article
+                                    <span aria-hidden="true" className="transition-transform duration-200 group-hover/article:translate-x-0.5">→</span>
+                                  </span>
+                                </button>
+                              ) : (
+                              /* Media Image with Double-Tap to Like (Adaptive natural aspect ratio, no container constraints) */
                               <div className="relative inline-block">
                                 <div 
                                   className="relative z-10 inline-block overflow-hidden cursor-pointer select-none"
@@ -935,6 +990,7 @@ export default function App() {
                                 </div>
                               )}
                               </div>
+                              )}
 
                               {/* Buttons starting directly flush with the image left edge */}
                               <div className="pt-1 flex flex-col gap-0 w-full">
@@ -1516,26 +1572,8 @@ export default function App() {
                         </DraggableCardContainer>
                       </section>
 
-                      {/* Card Deck Carousel — below the media posts */}
-                      <section className="w-full max-w-[976px] mt-12 order-5 sm:order-5 min-w-0">
-                        <div className="flex items-center gap-2.5 w-full mb-4">
-                          <h2 className="text-sm font-bold tracking-tight text-black">Certificates ({CERTIFICATES.length})</h2>
-                        </div>
-                        <div className="w-full relative">
-                          <CardDeckCarousel
-                            slides={CERTIFICATES.map(c => ({
-                              title: c.title,
-                              caption: c.issuer,
-                              image: c.preview
-                            }))}
-                            aspect="1.414 / 1"
-                            height="480px"
-                            cardWidth="min(88vw, 420px)"
-                            scatter={7}
-                            autoplay={4500}
-                          />
-                        </div>
-                      </section>
+                      {/* Certificates photo carousel — below the media posts */}
+                      <CertificatesCarousel />
 
                     </motion.div>
 
@@ -1788,15 +1826,15 @@ export default function App() {
                 className="fixed inset-0 z-[120] bg-black/90 backdrop-blur-md"
               >
                 <CurvedLensCarousel
-                  slides={mediaItems.map((item) => ({
+                  slides={imagePosts.map((item) => ({
                     id: item.id,
                     image: item.images && item.images.length > 0 ? item.images[0] : item.src,
                     alt: item.alt,
                   }))}
-                  initialIndex={Math.max(0, mediaItems.findIndex((item) => item.id === lightboxImage.id))}
+                  initialIndex={Math.max(0, imagePosts.findIndex((item) => item.id === lightboxImage.id))}
                   label="Posts"
                   onChange={(index) => {
-                    const item = mediaItems[index];
+                    const item = imagePosts[index];
                     if (!item || item.id === lightboxImage.id) return;
                     setLightboxImage({
                       src: item.images && item.images.length > 0 ? item.images[0] : item.src,
@@ -1807,11 +1845,72 @@ export default function App() {
                     });
                   }}
                   renderOverlay={(index) => {
-                    const item = mediaItems[index];
+                    const item = imagePosts[index];
                     return item ? renderPostContent(item, true, true) : null;
                   }}
                   onRequestClose={() => setLightboxImage(null)}
                 />
+              </motion.div>
+            )}
+
+            {/* Article reader — full text of a text post */}
+            {readingArticle && readingArticle.article && (
+              <motion.div
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                onClick={() => setReadingArticleId(null)}
+                className="fixed inset-0 z-[130] bg-black/85 backdrop-blur-md overflow-y-auto px-4 py-8 sm:py-14"
+              >
+                <motion.article
+                  initial={{ opacity: 0, y: 24, scale: 0.98 }}
+                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                  exit={{ opacity: 0, y: 16, scale: 0.98 }}
+                  transition={{ type: 'spring', damping: 28, stiffness: 260 }}
+                  onClick={(e) => e.stopPropagation()}
+                  className="relative mx-auto w-full max-w-[720px] bg-[#FDFCF9] px-6 py-10 sm:px-14 sm:py-14 text-left shadow-2xl"
+                >
+                  <button
+                    type="button"
+                    onClick={() => setReadingArticleId(null)}
+                    aria-label="Close article"
+                    className="absolute right-4 top-4 sm:right-6 sm:top-6 text-black/30 hover:text-black transition-colors cursor-pointer"
+                  >
+                    <X size={20} />
+                  </button>
+
+                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1 pr-8 text-[10px] uppercase tracking-[0.16em] text-black/40">
+                    <span>Article</span>
+                    <span aria-hidden="true">·</span>
+                    <span>{readingArticle.date}</span>
+                    <span aria-hidden="true">·</span>
+                    <span>{readingArticle.article.readTime}</span>
+                  </div>
+
+                  <h2 className="mt-4 font-serif text-[32px] sm:text-[46px] leading-[1.03] tracking-tight text-black">
+                    {readingArticle.article.title}
+                  </h2>
+
+                  <p className="mt-4 text-[13px] sm:text-[15px] leading-relaxed text-black/55">
+                    {readingArticle.article.deck}
+                  </p>
+
+                  <div className="mt-7 h-px w-full bg-black/10" />
+
+                  <div className="mt-6 flex flex-col gap-4">
+                    {readingArticle.article.paragraphs.map((paragraph, index) => (
+                      <p key={index} className="text-[14px] sm:text-[15px] leading-[1.75] text-black/80">
+                        {paragraph}
+                      </p>
+                    ))}
+                  </div>
+
+                  {readingArticle.location && (
+                    <div className="mt-8 border-t border-black/10 pt-4 text-[10px] uppercase tracking-[0.16em] text-black/40">
+                      {readingArticle.flag} {readingArticle.location}
+                    </div>
+                  )}
+                </motion.article>
               </motion.div>
             )}
           </AnimatePresence>
