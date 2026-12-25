@@ -1,11 +1,13 @@
 import React, { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { ChevronLeft, ChevronRight, X } from 'lucide-react';
+import { ArrowUpRight, ChevronLeft, ChevronRight, X } from 'lucide-react';
 import { CERTIFICATES } from '../data/certificates';
 import './CertificatesCarousel.css';
 
 const PHOTO_CLASS = 'PhotosCarouselMenu-module--photo--61209';
 const LANDSCAPE_CLASS = 'PhotosCarouselMenu-module--landscape--05e81';
+
+const galleryCertificates = CERTIFICATES.filter((certificate) => certificate.preview);
 
 export const CertificatesCarousel: React.FC = () => {
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
@@ -17,11 +19,11 @@ export const CertificatesCarousel: React.FC = () => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') setActiveIndex(null);
       if (e.key === 'ArrowRight') {
-        setActiveIndex((i) => (i === null ? null : (i + 1) % CERTIFICATES.length));
+        setActiveIndex((i) => (i === null ? null : (i + 1) % galleryCertificates.length));
       }
       if (e.key === 'ArrowLeft') {
         setActiveIndex((i) =>
-          i === null ? null : (i - 1 + CERTIFICATES.length) % CERTIFICATES.length
+          i === null ? null : (i - 1 + galleryCertificates.length) % galleryCertificates.length
         );
       }
     };
@@ -35,7 +37,7 @@ export const CertificatesCarousel: React.FC = () => {
     };
   }, [activeIndex]);
 
-  const activeCertificate = activeIndex === null ? null : CERTIFICATES[activeIndex];
+  const activeCertificate = activeIndex === null ? null : galleryCertificates[activeIndex];
 
   return (
     <section className="w-full max-w-[976px] mt-12 order-5 sm:order-5 min-w-0">
@@ -45,9 +47,10 @@ export const CertificatesCarousel: React.FC = () => {
           Certificates ({CERTIFICATES.length})
         </h2>
         <p className="mt-1.5 text-xs leading-relaxed text-black/55 max-w-[640px]">
-          Digital marketing, sales &amp; CRM, AI &amp; data, business &amp; finance, web &amp;
-          e-commerce, and career &amp; productivity essentials — certified by HubSpot, Google,
-          Microsoft, HP LIFE, Coursera and Great Learning.
+          Digital marketing, sales &amp; CRM, AI &amp; automation, business &amp; finance, web &amp;
+          e-commerce, cybersecurity, design thinking, exam prep and career skills — certified by
+          HubSpot, HP LIFE, OpenAI Academy, Claude Academy, Cisco, Coursera, Google, Microsoft,
+          UNESCO and more.
         </p>
       </div>
 
@@ -57,19 +60,44 @@ export const CertificatesCarousel: React.FC = () => {
         role="region"
         aria-label={`Certificates (${CERTIFICATES.length})`}
       >
-        {CERTIFICATES.map((certificate, index) => {
+        {CERTIFICATES.map((certificate) => {
+          if (!certificate.preview) {
+            return (
+              <a
+                key={certificate.id}
+                href={certificate.credentialUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={`Verify ${certificate.title} credential`}
+                className={`${PHOTO_CLASS} cert-link-tile`}
+              >
+                <span className="cert-link-title">{certificate.title}</span>
+                <span>
+                  {certificate.issuer && (
+                    <span className="cert-link-issuer">{certificate.issuer}</span>
+                  )}
+                  <span className="cert-link-cta">
+                    Verify credential
+                    <ArrowUpRight size={12} strokeWidth={1.8} />
+                  </span>
+                </span>
+              </a>
+            );
+          }
+
           const landscape = landscapeIds[certificate.id] ?? true;
+          const galleryIndex = galleryCertificates.findIndex((c) => c.id === certificate.id);
           return (
             <button
               key={certificate.id}
               type="button"
-              onClick={() => setActiveIndex(index)}
+              onClick={() => setActiveIndex(galleryIndex)}
               aria-label={`View ${certificate.title} certificate`}
               className={landscape ? `${PHOTO_CLASS} ${LANDSCAPE_CLASS}` : PHOTO_CLASS}
             >
               <img
                 alt={certificate.title}
-                loading={index < 10 ? 'eager' : 'lazy'}
+                loading={galleryIndex < 10 ? 'eager' : 'lazy'}
                 src={certificate.preview}
                 draggable={false}
                 onLoad={(e) => {
@@ -106,7 +134,7 @@ export const CertificatesCarousel: React.FC = () => {
               <X size={20} />
             </button>
 
-            {CERTIFICATES.length > 1 && (
+            {galleryCertificates.length > 1 && (
               <>
                 <button
                   type="button"
@@ -116,7 +144,7 @@ export const CertificatesCarousel: React.FC = () => {
                       (i) =>
                         i === null
                           ? null
-                          : (i - 1 + CERTIFICATES.length) % CERTIFICATES.length
+                          : (i - 1 + galleryCertificates.length) % galleryCertificates.length
                     );
                   }}
                   aria-label="Previous certificate"
@@ -128,7 +156,9 @@ export const CertificatesCarousel: React.FC = () => {
                   type="button"
                   onClick={(e) => {
                     e.stopPropagation();
-                    setActiveIndex((i) => (i === null ? null : (i + 1) % CERTIFICATES.length));
+                    setActiveIndex((i) =>
+                      i === null ? null : (i + 1) % galleryCertificates.length
+                    );
                   }}
                   aria-label="Next certificate"
                   className="absolute right-2 sm:right-5 top-1/2 -translate-y-1/2 z-20 text-black/70 hover:text-black bg-black/5 hover:bg-black/10 border border-black/10 p-2.5 rounded-full transition-all duration-200 active:scale-95 shadow-sm"

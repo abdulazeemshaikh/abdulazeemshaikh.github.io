@@ -41,6 +41,73 @@
   outline-offset: 2px;
 }
 
+/* Link-only credentials (no downloadable certificate image) */
+.PhotosCarouselMenu-module--photo--61209.cert-link-tile {
+  aspect-ratio: 1.414 / 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 14px;
+  background: #fafaf8;
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  text-decoration: none;
+  color: #111;
+  cursor: pointer;
+}
+
+.PhotosCarouselMenu-module--photo--61209.cert-link-tile:hover,
+.PhotosCarouselMenu-module--photo--61209.cert-link-tile:focus-visible {
+  background: #f3f2ef;
+  border-color: rgba(0, 0, 0, 0.18);
+}
+
+.cert-link-title {
+  font-size: 13px;
+  line-height: 1.35;
+  letter-spacing: -0.01em;
+  display: -webkit-box;
+  -webkit-line-clamp: 4;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.cert-link-issuer {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  line-height: 1.4;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(0, 0, 0, 0.5);
+  margin-bottom: 6px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cert-link-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 11px;
+  color: #111;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.25);
+  padding-bottom: 1px;
+}
+
+@media (max-width: 640px) {
+  .PhotosCarouselMenu-module--photo--61209.cert-link-tile {
+    padding: 10px;
+  }
+  .cert-link-title {
+    font-size: 11px;
+    -webkit-line-clamp: 3;
+  }
+  .cert-link-cta {
+    font-size: 10px;
+  }
+}
+
 @media (max-width: 640px) {
   .PhotosCarouselMenu-module--container--dc273 {
     grid-template-columns: repeat(2, minmax(0, 1fr));
