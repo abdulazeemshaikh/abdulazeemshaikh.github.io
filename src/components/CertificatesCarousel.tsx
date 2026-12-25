@@ -40,10 +40,15 @@ export const CertificatesCarousel: React.FC = () => {
   return (
     <section className="w-full max-w-[976px] mt-12 order-5 sm:order-5 min-w-0">
       {/* Header */}
-      <div className="flex items-center gap-2.5 w-full mb-4">
+      <div className="w-full mb-4">
         <h2 className="text-sm font-bold tracking-tight text-black">
           Certificates ({CERTIFICATES.length})
         </h2>
+        <p className="mt-1.5 text-xs leading-relaxed text-black/55 max-w-[640px]">
+          Digital marketing, sales &amp; CRM, AI &amp; data, business &amp; finance, web &amp;
+          e-commerce, and career &amp; productivity essentials — certified by HubSpot, Google,
+          Microsoft, HP LIFE, Coursera and Great Learning.
+        </p>
       </div>
 
       {/* Static grid — all certificates at natural aspect ratio, manual scroll only */}
