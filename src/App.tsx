@@ -7,9 +7,10 @@ import { LiquidMetalButton } from './components/LiquidMetalButton';
 import { UnicornBackground } from './components/UnicornBackground';
 import { SplineBackground } from './components/SplineBackground';
 import { GlossCluster } from './components/ui/gloss-cluster';
-import CertificatesCarousel from './components/CertificatesCarousel';
+import { CoverflowCarousel } from './components/ui/coverflow-carousel';
 import { DraggableCardBody, DraggableCardContainer } from './components/ui/draggable-card';
 import { CurvedLensCarousel } from './components/ui/3d-curved-carousel';
+import { CERTIFICATES } from './data/certificates';
 import { ArticleContent, TWO_TRADE_DEALS_ARTICLE } from './data/articles';
 // ...
 
@@ -1417,8 +1418,18 @@ export default function App() {
                         </DraggableCardContainer>
                       </section>
 
-                      {/* Certificates photo carousel — below the media posts */}
-                      <CertificatesCarousel />
+                      {/* Certificates coverflow carousel — below the media posts */}
+                      <CoverflowCarousel
+                        slides={CERTIFICATES.filter((c) => c.preview).map((c) => ({
+                          src: c.preview,
+                          alt: `${c.title} certificate`,
+                          title: c.title,
+                          subtitle: c.issuer,
+                        }))}
+                        showCaption
+                        showNavigation
+                        showPagination
+                      />
 
                     </motion.div>
 
