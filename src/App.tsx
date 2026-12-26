@@ -10,6 +10,7 @@ import { GlossCluster } from './components/ui/gloss-cluster';
 import CertificatesCarousel from './components/CertificatesCarousel';
 import { DraggableCardBody, DraggableCardContainer } from './components/ui/draggable-card';
 import { CurvedLensCarousel } from './components/ui/3d-curved-carousel';
+import { CoverflowCarousel } from './components/ui/coverflow-carousel';
 import { ArticleContent, TWO_TRADE_DEALS_ARTICLE } from './data/articles';
 // ...
 
@@ -1204,202 +1205,79 @@ export default function App() {
                       variants={containerVariants}
                       className="mt-4 flex flex-wrap justify-center gap-1 sm:gap-4 w-full min-w-0 pb-8"
                     >
-                      {/* Contacts Card — clean direct list of links */}
-                      <div key="contact-links" className="flex flex-col gap-4 order-1 w-full md:w-[460px] md:max-w-[460px]">
-                        <motion.div
-                          variants={cardVariants}
-                          className="bg-white p-6 rounded-none text-left relative group min-h-[320px] h-auto w-full transition-all duration-500 ease-in-out overflow-hidden border border-black/5 flex flex-col justify-between"
-                        >
-                          <div className="flex flex-col gap-5 relative z-10">
-                            <div className="flex flex-col gap-3.5 w-full">
-                              <a
-                                href="https://www.instagram.com/abdulazeemshaikhh/"
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="inline-flex items-center gap-2.5 text-xs font-medium text-black/70 hover:text-black transition-colors"
-                              >
-                                <Instagram size={16} strokeWidth={1.5} className="shrink-0 text-black/50" />
-                                <span className="underline underline-offset-4">@abdulazeemshaikhh</span>
-                              </a>
+                      {/* Coverflow Carousel — contacts, categories, and ad in one carousel */}
+                      <div key="coverflow-carousel" className="flex flex-col gap-4 order-1 order-2 order-3 w-full md:w-[460px] md:max-w-[460px]">
+                        <CoverflowCarousel
+                          slides={[
+                            {
+                              src: 'https://images.unsplash.com/photo-1472851294608-062f824d29cc?w=640&h=640&fit=crop&q=70&auto=format',
+                              alt: 'Instagram @abdulazeemshaikhh',
+                              title: '@abdulazeemshaikhh',
+                              subtitle: 'Instagram',
+                              meta: [{ label: 'Follow', value: 'Instagram' }],
+                            },
+                            {
+                              src: 'https://images.unsplash.com/photo-1611162617474-5b21e879e113?w=640&h=640&fit=crop&q=70&auto=format',
+                              alt: 'X @abdulazeem_s',
+                              title: '@abdulazeem_s',
+                              subtitle: 'X',
+                              meta: [{ label: 'Follow', value: 'X / Twitter' }],
+                            },
+                            {
+                              src: 'https://images.unsplash.com/photo-1556512376-3b03b5bb889c?w=640&h=640&fit=crop&q=70&auto=format',
+                              alt: 'Email abdulazeemshaikhbusiness@gmail.com',
+                              title: 'abdulazeemshaikhbusiness@gmail.com',
+                              subtitle: 'Email',
+                              meta: [{ label: 'Contact', value: 'Email' }],
+                            },
+                            {
+                              src: 'https://images.unsplash.com/photo-1507545449311-392f457a2202?w=640&h=640&fit=crop&q=70&auto=format',
+                              alt: 'Software',
+                              title: 'Software',
+                              subtitle: 'Apps, websites, systems, AI',
+                              meta: [{ label: 'Domain', value: 'Software' }],
+                            },
+                            {
+                              src: 'https://images.unsplash.com/photo-1535388769015-d9f0f812063a?w=640&h=640&fit=crop&q=70&auto=format',
+                              alt: 'Automata',
+                              title: 'Automata',
+                              subtitle: 'Cars, planes, drones, robots',
+                              meta: [{ label: 'Domain', value: 'Automata' }],
+                            },
+                            {
+                              src: 'https://images.unsplash.com/photo-1519389950473-47ba0277781c?w=640&h=640&fit=crop&q=70&auto=format',
+                              alt: 'Creative',
+                              title: 'Creative',
+                              subtitle: 'Photography, film, art, fashion',
+                              meta: [{ label: 'Domain', value: 'Creative' }],
+                            },
+                            {
+                              src: 'https://images.unsplash.com/photo-1518351778820-9e7d8df80d55?w=640&h=640&fit=crop&q=70&auto=format',
+                              alt: 'Science',
+                              title: 'Science',
+                              subtitle: 'Physics, Chemistry, Biology',
+                              meta: [{ label: 'Domain', value: 'Science' }],
+                            },
+                            {
+                              src: 'https://images.unsplash.com/photo-1441974231531-c6227db76b6e?w=640&h=640&fit=crop&q=70&auto=format',
+                              alt: 'Nature',
+                              title: 'Nature',
+                              subtitle: 'Sustainable energy, space',
+                              meta: [{ label: 'Domain', value: 'Nature' }],
+                            },
+                            {
+                              src: 'https://images.unsplash.com/photo-1451187580459-43490279c0fa?w=640&h=640&fit=crop&q=70&auto=format',
+                              alt: 'Advertise with us',
+                              title: 'Feature your brand here',
+                              subtitle: 'The Living Pixel — premium ad space',
+                              meta: [{ label: 'Action', value: 'Contact via Instagram DM' }],
+                            },
+                          ]}
+                          showCaption
+                          showNavigation
+                          showPagination
+                        />
 
-                              <a
-                                href="https://x.com/abdulazeem_s"
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="inline-flex items-center gap-2.5 text-xs font-medium text-black/70 hover:text-black transition-colors"
-                              >
-                                <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" className="shrink-0 text-black/50"><path d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z"/></svg>
-                                <span className="underline underline-offset-4">@abdulazeem_s</span>
-                              </a>
-
-                              <button
-                                type="button"
-                                onClick={handleCopyEmail}
-                                className="inline-flex items-center gap-2.5 text-xs font-medium text-black/70 hover:text-black transition-colors cursor-pointer text-left"
-                              >
-                                <Mail size={16} strokeWidth={1.5} className="shrink-0 text-black/50" />
-                                <span className="underline underline-offset-4 break-all">abdulazeemshaikhbusiness@gmail.com</span>
-                                <AnimatePresence>
-                                  {copied && (
-                                    <motion.span
-                                      key="check"
-                                      initial={{ opacity: 0, scale: 0.5 }}
-                                      animate={{ opacity: 1, scale: 1 }}
-                                      exit={{ opacity: 0, scale: 0.5 }}
-                                      transition={{ duration: 0.15 }}
-                                      className="inline-flex ml-1 text-green-600 shrink-0"
-                                    >
-                                      <Check size={14} strokeWidth={2} />
-                                    </motion.span>
-                                  )}
-                                </AnimatePresence>
-                              </button>
-                            </div>
-                          </div>
-                        </motion.div>
-                      </div>
-
-                      
-                      
-                      {/* Category cards — Software, Automata, Creative, Science, Nature */}
-                      <div key="category-cards" className="flex flex-col gap-4 order-2 w-full md:w-[460px] md:max-w-[460px]">
-                        <motion.div
-                          variants={cardVariants}
-                          className="p-6 rounded-none text-left relative group min-h-[320px] h-auto w-full transition-all duration-500 ease-in-out overflow-hidden border border-black/5"
-                        >
-                          <div className="flex flex-col gap-6 min-h-[272px] relative z-10">
-                            <div className="w-full flex flex-col justify-between shrink-0">
-                              <div className="space-y-3">
-                                <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 w-full">
-                                  {[
-                                    { id: 'software', label: 'Software', color: 'text-blue-600', icon: '💻' },
-                                    { id: 'automata', label: 'Automata', color: 'text-amber-600', icon: '⚙️' },
-                                    { id: 'creative', label: 'Creative', color: 'text-purple-600', icon: '🎨' },
-                                    { id: 'science', label: 'Science', color: 'text-cyan-600', icon: '🔬' },
-                                    { id: 'nature', label: 'Nature', color: 'text-emerald-600', icon: '🌿' },
-                                  ].map((cat) => (
-                                    <button
-                                      key={cat.id}
-                                      type="button"
-                                      onMouseEnter={() => setHoveredCategory(cat.id)}
-                                      onMouseLeave={() => setHoveredCategory(null)}
-                                      className={`flex flex-col items-center gap-1.5 p-3 rounded-none border border-black/5 hover:bg-black/2 transition-colors ${cat.color}`}
-                                    >
-                                      <span className="text-[16px]">{cat.icon}</span>
-                                      <span className="text-[11px] font-medium text-black tracking-tight">{cat.label}</span>
-                                    </button>
-                                  ))}
-                                </div>
-                                <AnimatePresence mode="wait">
-                                  {hoveredCategory && domainDescriptions[hoveredCategory] && (
-                                    <motion.p
-                                      key={hoveredCategory}
-                                      initial={{ opacity: 0, y: 4 }}
-                                      animate={{ opacity: 1, y: 0 }}
-                                      exit={{ opacity: 0, y: 4 }}
-                                      transition={{ duration: 0.15 }}
-                                      className="text-[11px] text-black/50 leading-relaxed font-medium mt-3"
-                                    >
-                                      {domainDescriptions[hoveredCategory]}
-                                    </motion.p>
-                                  )}
-                                </AnimatePresence>
-                              </div>
-                            </div>
-                          </div>
-                        </motion.div>
-                      </div>
-
-                      {/* Advertising space — opens Instagram DM */}
-                      <div
-                        className={`relative flex flex-col justify-between gap-6 order-3 md:order-3 w-full md:w-[460px] md:max-w-[460px] self-stretch min-h-[320px] p-6 border text-left transition-all duration-500 ${
-                          adSlide === 0 ? 'bg-transparent border-transparent' : 'bg-white border-black/5'
-                        }`}
-                      >
-                        <div className="absolute inset-0 overflow-hidden pointer-events-none">
-                          <img
-                            src="assets/clouds.png"
-                            alt=""
-                            aria-hidden="true"
-                            className="absolute inset-0 w-full h-full object-cover object-center pointer-events-none select-none"
-                          />
-                          <div className="absolute inset-0 bg-gradient-to-b from-white/20 via-white/30 to-white/45 pointer-events-none" />
-
-                          <AnimatePresence>
-                            {adSlide === 1 && (
-                              <motion.div
-                                key="ad-gloss-bg"
-                                initial={{ opacity: 0 }}
-                                animate={{ opacity: 1 }}
-                                exit={{ opacity: 0 }}
-                                transition={{ duration: 0.4, ease: 'easeOut' }}
-                                className="absolute inset-0 z-0"
-                              >
-                                <GlossCluster
-                                  wordmark="ZIVAI"
-                                  number="01"
-                                  background="#08080c"
-                                  sequence="full"
-                                  speed={1}
-                                  markSrc="assets/logos/zivai-mark.png"
-                                  className="h-full w-full"
-                                />
-                              </motion.div>
-                            )}
-                          </AnimatePresence>
-                        </div>
-
-                        {/* Slide dots — outside the card, vertically on the right */}
-                        <div className="absolute -right-2 top-1/2 translate-x-full -translate-y-1/2 flex flex-col items-center z-20">
-                          {[0, 1].map((index) => (
-                            <button
-                              key={`ad-dot-${index}`}
-                              type="button"
-                              onClick={() => setAdSlide(index)}
-                              aria-label={`Show advertising slide ${index + 1}`}
-                              aria-pressed={adSlide === index}
-                              className="group flex items-center justify-center w-4 h-4 cursor-pointer"
-                            >
-                              <span
-                                className={`block w-1.5 rounded-full transition-all duration-200 ${
-                                  adSlide === index
-                                    ? 'h-4 bg-black/70'
-                                    : 'h-1.5 bg-black/25 group-hover:bg-black/50'
-                                }`}
-                              />
-                            </button>
-                          ))}
-                        </div>
-
-                        {adSlide === 0 && (
-                          <div className="relative z-10 flex-1 flex flex-col items-center justify-center gap-5 text-center pointer-events-none">
-                            <p className="max-w-[92%] text-[15px] font-medium leading-relaxed text-black">
-                              {'Welcome to The Living Pixel, a premium, interactive place to advertise your brand. This is a lease high-engagement real estate where your brand can create living, breathing digital installations so people can feel your brand.'
-                                .split(' ')
-                                .map((word, index, all) => (
-                                  <motion.span
-                                    key={`${word}-${index}`}
-                                    initial={{ opacity: 0, y: 8 }}
-                                    animate={{ opacity: 1, y: 0 }}
-                                    transition={{ duration: 0.4, delay: index * 0.035, ease: 'easeOut' }}
-                                    className="inline-block"
-                                  >
-                                    {word}{index < all.length - 1 ? '\u00A0' : ''}
-                                  </motion.span>
-                                ))}
-                            </p>
-
-                            <div className="pointer-events-auto">
-                              <LiquidMetalButton
-                                label="Feature your brand here"
-                                width={190}
-                                onClick={() => {
-                                  window.open('https://ig.me/m/abdulazeemshaikhh', '_blank');
-                                }}
-                              />
-                            </div>
-                          </div>
-                        )}
                       </div>
 
                       {/* Clean Visual Media Feed — below the certificates */}
