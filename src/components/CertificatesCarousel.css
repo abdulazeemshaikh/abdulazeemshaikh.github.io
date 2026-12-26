@@ -21,6 +21,7 @@
   cursor: zoom-in;
   text-align: left;
   -webkit-tap-highlight-color: transparent;
+  box-shadow: none;
 }
 
 .PhotosCarouselMenu-module--photo--61209 img {
@@ -29,11 +30,6 @@
   height: auto;
   user-select: none;
   -webkit-user-drag: none;
-}
-
-.PhotosCarouselMenu-module--photo--61209:hover,
-.PhotosCarouselMenu-module--photo--61209:focus-visible {
-  box-shadow: 0 10px 26px -14px rgba(0, 0, 0, 0.35);
 }
 
 .PhotosCarouselMenu-module--photo--61209:focus-visible {
@@ -55,10 +51,9 @@
   cursor: pointer;
 }
 
-.PhotosCarouselMenu-module--photo--61209.cert-link-tile:hover,
 .PhotosCarouselMenu-module--photo--61209.cert-link-tile:focus-visible {
-  background: #f3f2ef;
-  border-color: rgba(0, 0, 0, 0.18);
+  outline: 2px solid #111;
+  outline-offset: 2px;
 }
 
 .cert-link-title {
