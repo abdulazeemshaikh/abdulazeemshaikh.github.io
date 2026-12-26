@@ -2,16 +2,7 @@ import { Company } from './types';
 
 export const COMPANIES: Company[] = [
 
-  {
-    id: 'beta',
-    name: 'Zivai',
-    description: 'Redefining human-computer interaction with neural-link interfaces and spatial computing.',
-    industry: 'Neurotech',
-    founded: '2022',
-    facts: ['FDA Approved', 'Latency < 1ms', 'Non-invasive'],
-    color: '#10B981', // Emerald
-    logo: 'https://ui-avatars.com/api/?name=Zivai&background=10B981&color=fff',
-  },
+  
   {
     id: 'gamma',
     name: 'Azuriem',

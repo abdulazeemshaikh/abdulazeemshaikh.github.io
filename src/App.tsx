@@ -100,13 +100,7 @@ export default function App() {
         'assets/moon-carousel/moon-6.jpg',
       ],
     },
-    {
-      id: 'silver-emblem',
-      src: 'assets/silver-emblem.png',
-      alt: 'Emblem visual',
-      date: 'Oct 22, 2026 • 10:55 PM',
-      caption: 'Birth to Zivai zivaihq.ai.studio',
-    },
+    
     {
       id: 'sunset-balcony',
       src: 'assets/balcony-sunset.jpg',
@@ -656,25 +650,7 @@ export default function App() {
     };
   }, [readingArticleId]);
 
-  const projects = [
-    {
-      id: 'zalt',
-      title: 'Zivai',
-      tagline: '',
-      description: (
-        <>
-          <strong className="font-bold text-black/80">Your Life’s Problems, Solved.</strong>
-          <br />
-          The company behind your freedom.
-          <br /><br />
-          Home of AKRA and the products that protect your time, health &amp; money.
-        </>
-      ),
-      color: 'from-green-500/20 to-teal-500/20'
-    }
-  ];
-
-  const activeProjects = projects.filter(p => p.id === 'zalt');
+  
   const totalVisitors = uniqueVisitors;
 
   const handleCopyEmail = (e: React.MouseEvent) => {
@@ -1247,16 +1223,6 @@ export default function App() {
                               </a>
 
                               <a
-                                href="https://www.instagram.com/zivaihq/"
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="inline-flex items-center gap-2.5 text-xs font-medium text-black/70 hover:text-black transition-colors"
-                              >
-                                <Instagram size={16} strokeWidth={1.5} className="shrink-0 text-black/50" />
-                                <span className="underline underline-offset-4">@zivaihq</span>
-                              </a>
-
-                              <a
                                 href="https://x.com/abdulazeem_s"
                                 target="_blank"
                                 rel="noopener noreferrer"
@@ -1293,128 +1259,7 @@ export default function App() {
                         </motion.div>
                       </div>
 
-                      {activeProjects.filter(p => p.id === 'zalt').map((project) => (
-                        <div key={project.id} className="flex flex-col gap-4 order-2 w-full md:w-[460px] md:max-w-[460px]">
-                          <motion.div 
-                            variants={cardVariants}
-                            className={`bg-white p-6 rounded-none text-left relative group min-h-[320px] h-auto w-full transition-all duration-500 ease-in-out overflow-hidden border border-black/5`}
-                          >
-                            {/* Soft Gradient Background */}
-                            <div className={`absolute inset-0 bg-gradient-to-br ${project.color} opacity-40 blur-3xl -z-10`} />
-                            <div className="absolute bottom-0 left-0 right-0 h-1/2 bg-gradient-to-t from-white to-transparent -z-10" />
-
-                            <div className="flex flex-col gap-6 min-h-[272px] relative z-10">
-                              {/* Zalt Info */}
-                              <div className="w-full flex flex-col justify-between shrink-0">
-                                <div className="space-y-4">
-                                  <div className="flex flex-row items-center justify-between gap-3 w-full">
-                                    <div
-                                      className="shrink-0 flex items-center"
-                                      aria-label="Zivai"
-                                    >
-                                      <img
-                                        src="assets/logos/zivai-logo.png"
-                                        alt="Zivai"
-                                        className="h-10 w-auto object-contain"
-                                      />
-                                    </div>
-                                    <LiquidMetalButton 
-                                      label="GET EARLY ACCESS"
-                                      width={150}
-                                      onClick={() => {
-                                        window.open('https://zivai-hq.ai.studio/', '_blank');
-                                      }}
-                                    />
-                                  </div>
-                                  {project.tagline && (
-                                    <h3 className="text-lg font-medium leading-tight text-black/80">
-                                      {project.tagline}
-                                    </h3>
-                                  )}
-
-                                  <div className="overflow-hidden">
-                                    <p className="text-[11px] text-black/50 leading-relaxed font-medium mt-2">
-                                      {project.description}
-                                    </p>
-                                  </div>
-
-                                  {/* Sub-cards inside Zivai card: AKRA, CELESTE, and KLIN */}
-                                  <div className="pt-3 grid grid-cols-1 sm:grid-cols-3 gap-2.5 w-full">
-                                    {/* AKRA Card */}
-                                    <a
-                                      href="https://zivaihq.ai.studio/akra"
-                                      target="_blank"
-                                      rel="noopener noreferrer"
-                                      className="bg-white/40 backdrop-blur-md border border-black/10 p-3 rounded-none relative overflow-hidden text-left flex flex-col justify-between gap-2 shadow-xs hover:bg-white/60 transition-colors"
-                                    >
-                                      <div className="absolute inset-0 bg-gradient-to-br from-purple-500/10 via-pink-500/10 to-transparent opacity-50 blur-xl -z-10" />
-                                      <div className="flex flex-col items-start gap-1.5">
-                                        <img
-                                          src="assets/logos/akra-mark.png"
-                                          alt="AKRA"
-                                          className="w-9 h-9 object-contain shrink-0"
-                                        />
-                                        <span className="text-xs font-bold text-black tracking-tight">
-                                          AKRA
-                                        </span>
-                                      </div>
-                                      <p className="text-[10px] text-black/55 leading-tight">
-                                        The last app & AI you'll ever need
-                                      </p>
-                                    </a>
-
-                                    {/* CELESTE Card */}
-                                    <a
-                                      href="https://zivaihq.ai.studio/celeste"
-                                      target="_blank"
-                                      rel="noopener noreferrer"
-                                      className="bg-white/40 backdrop-blur-md border border-black/10 p-3 rounded-none relative overflow-hidden text-left flex flex-col justify-between gap-2 shadow-xs hover:bg-white/60 transition-colors"
-                                    >
-                                      <div className="absolute inset-0 bg-gradient-to-br from-blue-500/10 via-cyan-500/10 to-transparent opacity-50 blur-xl -z-10" />
-                                      <div className="flex flex-col items-start gap-1.5">
-                                        <img
-                                          src="assets/logos/celeste-mark.png"
-                                          alt="CELESTE"
-                                          className="w-9 h-9 object-contain shrink-0"
-                                        />
-                                        <span className="text-xs font-bold text-black tracking-tight">
-                                          CELESTE
-                                        </span>
-                                      </div>
-                                      <p className="text-[10px] text-black/55 leading-tight">
-                                        A new paradigm of education
-                                      </p>
-                                    </a>
-
-                                    {/* NØVA Card */}
-                                    <a
-                                      href="https://novamaxing.pages.dev/"
-                                      target="_blank"
-                                      rel="noopener noreferrer"
-                                      className="bg-white/40 backdrop-blur-md border border-black/10 p-3 rounded-none relative overflow-hidden text-left flex flex-col justify-between gap-2 shadow-xs hover:bg-white/60 transition-colors"
-                                    >
-                                      <div className="absolute inset-0 bg-gradient-to-br from-neutral-500/10 via-stone-500/10 to-transparent opacity-50 blur-xl -z-10" />
-                                      <div className="flex flex-col items-start gap-1.5">
-                                        <img
-                                          src="assets/logos/nova-mark.png"
-                                          alt="NØVA"
-                                          className="w-9 h-9 object-contain shrink-0 rounded-xs"
-                                        />
-                                        <span className="text-xs font-bold text-black tracking-tight">
-                                          NØVA
-                                        </span>
-                                      </div>
-                                      <p className="text-[10px] text-black/55 leading-tight">
-                                        Go Beyond. Simple digital services & explorations
-                                      </p>
-                                    </a>
-                                  </div>
-                                </div>
-                              </div>
-                            </div>
-                          </motion.div>
-                        </div>
-                      ))}
+                      
                       
                       {/* Category cards — Software, Automata, Creative, Science, Nature */}
                       <div key="category-cards" className="flex flex-col gap-4 order-2 w-full md:w-[460px] md:max-w-[460px]">
