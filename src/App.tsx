@@ -820,6 +820,14 @@ export default function App() {
                                     Read article
                                     <span aria-hidden="true" className="transition-transform duration-200 group-hover/article:translate-x-0.5">→</span>
                                   </span>
+                                  {item.location && (
+                                    <span className="mt-2.5 inline-flex w-fit items-center gap-1.5 rounded-full bg-neutral-100 px-2.5 py-1">
+                                      {item.flag && <span className="text-[10px] leading-none">{item.flag}</span>}
+                                      <span className="text-[10px] font-medium tracking-tight text-black/70">
+                                        {item.location}
+                                      </span>
+                                    </span>
+                                  )}
                                 </button>
                               ) : (
                               /* Media Image with Double-Tap to Like (Adaptive natural aspect ratio, no container constraints) */
@@ -951,15 +959,12 @@ export default function App() {
                                 </AnimatePresence>
                               </div>
 
-                              {/* Location tag — vertical pill attached outside the post's bottom-right edge, sliding out from behind the image */}
+                              {/* Location pill — always visible inside the post, bottom-left below the image */}
                               {item.location && (
-                                <div className="pointer-events-none absolute bottom-3 left-full z-0 -translate-x-2 opacity-0 transition-all duration-500 ease-out group-hover:translate-x-0 group-hover:opacity-100 max-sm:translate-x-0 max-sm:opacity-100">
-                                  <div className="flex flex-col items-center gap-2 rounded-r-[8px] bg-neutral-100 px-1.5 py-2 whitespace-nowrap select-none">
+                                <div className="pointer-events-none absolute bottom-2 left-2 z-20">
+                                  <div className="flex items-center gap-1.5 rounded-full bg-neutral-100 px-2.5 py-1">
                                     {item.flag && <span className="text-[10px] leading-none">{item.flag}</span>}
-                                    <span
-                                      className="text-[9px] font-medium tracking-tight text-black/70"
-                                      style={{ writingMode: 'vertical-rl' }}
-                                    >
+                                    <span className="text-[10px] font-medium tracking-tight text-black/70">
                                       {item.location}
                                     </span>
                                   </div>
@@ -1740,8 +1745,6 @@ export default function App() {
                     {readingArticle.article.deck}
                   </p>
 
-                  <div className="mt-7 h-px w-full bg-black/10" />
-
                   <div className="mt-6 flex flex-col gap-4">
                     {readingArticle.article.paragraphs.map((paragraph, index) => (
                       <p key={index} className="text-[14px] sm:text-[15px] leading-[1.75] text-black/80">
@@ -1751,7 +1754,7 @@ export default function App() {
                   </div>
 
                   {readingArticle.location && (
-                    <div className="mt-8 border-t border-black/10 pt-4 text-[10px] uppercase tracking-[0.16em] text-black/40">
+                    <div className="mt-8 text-[10px] uppercase tracking-[0.16em] text-black/40">
                       {readingArticle.flag} {readingArticle.location}
                     </div>
                   )}
