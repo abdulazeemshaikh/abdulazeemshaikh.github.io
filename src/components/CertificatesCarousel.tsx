@@ -47,10 +47,13 @@ export const CertificatesCarousel: React.FC = () => {
           Certificates ({CERTIFICATES.length})
         </h2>
         <p className="mt-1.5 text-xs leading-relaxed text-black/55 max-w-[640px]">
-          Digital marketing, sales &amp; CRM, AI &amp; automation, business &amp; finance, web &amp;
-          e-commerce, cybersecurity, design thinking, exam prep and career skills — certified by
-          HubSpot, HP LIFE, OpenAI Academy, Claude Academy, Cisco, Coursera, Google, Microsoft,
-          UNESCO and more.
+          Across AI &amp; Agentic AI, Marketing, Sales, Revenue Operations, Business,
+          Entrepreneurship, Leadership, Finance, Data Analytics, IT, Networking, Cybersecurity,
+          Politics, International Relations, Law, Criminology, Psychology, Health, Science,
+          Environment, Sustainability, the Arts, and Languages — with certifications from
+          Anthropic (Claude), OpenAI, Grok University, Cisco, IBM, Microsoft, Google, AWS,
+          Salesforce, Simplilearn, HubSpot, HP LIFE, Deloitte, IndiaDigital, The Open University
+          (OpenLearn), UNESCO, Aalto University, Art Explora Academy, and Sorbonne University.
         </p>
       </div>
 
